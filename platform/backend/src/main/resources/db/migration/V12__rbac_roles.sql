@@ -1,0 +1,57 @@
+-- RBAC只新增明确关系；普通用户不自动映射管理员，不修改引导凭据。
+CREATE TABLE sys_authorization_state(id INT PRIMARY KEY COMMENT '固定单例键',revision BIGINT NOT NULL COMMENT '授权变更版本');
+INSERT INTO sys_authorization_state VALUES(1,1);
+CREATE TABLE sys_role(
+ id CHAR(36) PRIMARY KEY COMMENT '角色ID', code VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '永久角色编码',
+ name VARCHAR(64) NOT NULL COMMENT '显示名称',description VARCHAR(500) NULL COMMENT '管理说明',kind VARCHAR(16) NOT NULL COMMENT 'BUILTIN/CUSTOM',status VARCHAR(16) NOT NULL DEFAULT 'ENABLED' COMMENT '启停状态',sort_order INT NOT NULL DEFAULT 0 COMMENT '顺序',version BIGINT NOT NULL DEFAULT 1 COMMENT '资料版本',deleted_at DATETIME(6) NULL COMMENT '逻辑删除UTC时间',created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '创建UTC时间',updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6) COMMENT '更新UTC时间',created_by VARCHAR(128) NOT NULL COMMENT '创建主体',updated_by VARCHAR(128) NOT NULL COMMENT '更新主体',UNIQUE KEY uk_role_code(code),KEY ix_role_status(status,deleted_at,sort_order,id),KEY ix_role_name(name),CHECK(kind IN ('BUILTIN','CUSTOM')),CHECK(status IN ('ENABLED','DISABLED')),CHECK(sort_order BETWEEN 0 AND 99999)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE TABLE sys_role_menu(role_id CHAR(36) NOT NULL COMMENT '角色ID',menu_id CHAR(36) NOT NULL COMMENT '菜单ID',created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '关联UTC时间',created_by VARCHAR(128) NOT NULL COMMENT '操作者',PRIMARY KEY(role_id,menu_id),KEY ix_rm_menu(menu_id,role_id),FOREIGN KEY(role_id) REFERENCES sys_role(id),FOREIGN KEY(menu_id) REFERENCES sys_menu_node(id)) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE TABLE sys_role_permission(role_id CHAR(36) NOT NULL COMMENT '角色ID',permission_code VARCHAR(96) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '明确动作点',created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '关联UTC时间',created_by VARCHAR(128) NOT NULL COMMENT '操作者',PRIMARY KEY(role_id,permission_code),KEY ix_rp_point(permission_code,role_id),FOREIGN KEY(role_id) REFERENCES sys_role(id)) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE TABLE sys_user_role(user_id CHAR(36) NOT NULL COMMENT '用户权威ID，通过公开契约校验',role_id CHAR(36) NOT NULL COMMENT '角色ID',created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '关联UTC时间',created_by VARCHAR(128) NOT NULL COMMENT '操作者',PRIMARY KEY(user_id,role_id),KEY ix_ur_role(role_id,user_id),FOREIGN KEY(role_id) REFERENCES sys_role(id)) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+INSERT INTO sys_role(id,code,name,description,kind,created_by,updated_by) VALUES('04000000-0000-0000-0000-000000000001','platform.admin','平台管理员','本批基础管理全局范围；无继续授予角色的权限','BUILTIN','migration','migration');
+INSERT INTO sys_menu_node(id,code,name,type,parent_id,page_key,permission_code,sort_order,protected_node,created_by,updated_by) VALUES('04000000-0000-0000-0001-000000000001','system.roles','角色权限','PAGE','04010000-0000-0000-0000-000000000001','roles','rbac.role.read',60,TRUE,'migration','migration');
+INSERT INTO sys_role_menu(role_id,menu_id,created_by) SELECT '04000000-0000-0000-0000-000000000001',id,'migration' FROM sys_menu_node WHERE deleted_at IS NULL;
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','audit.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.oidc.bind','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.oidc.revoke','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.password.issue','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.policy.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.policy.update','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.registration.approve','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.registration.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.registration.reject','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.session.force','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.session.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','auth.user.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','department.create','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','department.delete','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','department.export','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','department.import','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','department.move','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','department.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','department.status','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','department.update','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','institution.create','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','institution.delete','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','institution.export','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','institution.import','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','institution.move','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','institution.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','institution.status','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','institution.update','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','menu.create','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','menu.delete','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','menu.move','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','menu.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','menu.status','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','menu.update','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','organization.export','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','organization.import','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','rbac.member.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','rbac.role.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','user.create','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','user.export','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','user.organization.change','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','user.read','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','user.status','migration');
+INSERT INTO sys_role_permission(role_id,permission_code,created_by) VALUES('04000000-0000-0000-0000-000000000001','user.update','migration');

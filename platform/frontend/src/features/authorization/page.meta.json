@@ -1,0 +1,82 @@
+[
+  {
+    "pageKey": "menus",
+    "name": "菜单维护",
+    "path": "#menus",
+    "actions": [
+      {
+        "actionKey": "menu.create",
+        "name": "新增菜单",
+        "permissionCode": "menu.create"
+      },
+      {
+        "actionKey": "menu.update",
+        "name": "编辑菜单",
+        "permissionCode": "menu.update"
+      },
+      {
+        "actionKey": "menu.move",
+        "name": "调整菜单层级",
+        "permissionCode": "menu.move"
+      },
+      {
+        "actionKey": "menu.status",
+        "name": "启停菜单",
+        "permissionCode": "menu.status"
+      },
+      {
+        "actionKey": "menu.delete",
+        "name": "删除菜单",
+        "permissionCode": "menu.delete"
+      }
+    ],
+    "component": "pages/MenuPage.vue",
+    "description": "菜单维护的已发布业务页面",
+    "readPermission": "menu.read"
+  },
+  {
+    "pageKey": "roles",
+    "name": "角色权限",
+    "path": "#roles",
+    "actions": [
+      {
+        "actionKey": "rbac.role.create",
+        "name": "新增角色",
+        "permissionCode": "rbac.role.create"
+      },
+      {
+        "actionKey": "rbac.role.update",
+        "name": "修改角色",
+        "permissionCode": "rbac.role.update"
+      },
+      {
+        "actionKey": "rbac.role.status",
+        "name": "启停角色",
+        "permissionCode": "rbac.role.status"
+      },
+      {
+        "actionKey": "rbac.role.delete",
+        "name": "删除角色",
+        "permissionCode": "rbac.role.delete"
+      },
+      {
+        "actionKey": "rbac.role.permissions",
+        "name": "配置角色权限",
+        "permissionCode": "rbac.role.permissions"
+      },
+      {
+        "actionKey": "rbac.user.roles",
+        "name": "分配用户角色",
+        "permissionCode": "rbac.user.roles"
+      },
+      {
+        "actionKey": "rbac.member.read",
+        "name": "查看角色成员",
+        "permissionCode": "rbac.member.read"
+      }
+    ],
+    "component": "pages/RolePage.vue",
+    "description": "角色权限的已发布业务页面",
+    "readPermission": "rbac.role.read"
+  }
+]

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+target/
+backend/data/
+
+# 运行日志及本地临时工作文件不进入源码交付
+logs/
+.codex-local/
+test-results/
+playwright-report/
+
+# 本地环境与凭据
+.env
+.env.*
+!.env.example
+*.local.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.kdbx

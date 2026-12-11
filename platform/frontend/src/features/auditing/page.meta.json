@@ -1,0 +1,20 @@
+[
+  {
+    "pageKey": "audit-logs",
+    "name": "操作审计",
+    "path": "#audit-logs",
+    "component": "pages/AuditLogPage.vue",
+    "readPermission": "audit.log.read",
+    "description": "查询平台操作及安全事件",
+    "actions": []
+  },
+  {
+    "pageKey": "security-overview",
+    "name": "安全概览",
+    "path": "#security-overview",
+    "component": "pages/SecurityOverviewPage.vue",
+    "readPermission": "security.overview.read",
+    "description": "查看生效认证策略和安全事件统计",
+    "actions": []
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "pageKey": "users",
+    "name": "用户管理",
+    "path": "#users",
+    "actions": [
+      {
+        "actionKey": "user.create",
+        "name": "新增用户",
+        "permissionCode": "user.create"
+      },
+      {
+        "actionKey": "user.update",
+        "name": "编辑用户",
+        "permissionCode": "user.update"
+      },
+      {
+        "actionKey": "user.status",
+        "name": "调整用户状态",
+        "permissionCode": "user.status"
+      },
+      {
+        "actionKey": "user.organization.change",
+        "name": "调整用户归属",
+        "permissionCode": "user.organization.change"
+      },
+      {
+        "actionKey": "auth.password.issue",
+        "name": "发放密码设置或重置链接",
+        "permissionCode": "auth.password.issue"
+      },
+      {
+        "actionKey": "auth.oidc.bind",
+        "name": "绑定企业身份",
+        "permissionCode": "auth.oidc.bind"
+      },
+      {
+        "actionKey": "auth.oidc.revoke",
+        "name": "撤销企业身份绑定",
+        "permissionCode": "auth.oidc.revoke"
+      }
+    ],
+    "component": "pages/UserPage.vue",
+    "description": "用户管理的已发布业务页面",
+    "readPermission": "user.read"
+  }
+]

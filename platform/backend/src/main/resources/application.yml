@@ -1,0 +1,79 @@
+spring:
+  datasource:
+    url: ${PLATFORM_DATABASE_URL:jdbc:mysql://localhost:3306/ai_platform?connectionTimeZone=UTC}
+    username: ${PLATFORM_DATABASE_USERNAME:platform}
+    password: ${PLATFORM_DATABASE_PASSWORD:}
+  jackson:
+    deserialization:
+      # 拒绝未知写入字段，防止跨业务字段被静默丢弃。
+      fail-on-unknown-properties: true
+      # 版本、排序等整数禁止把小数静默截断。
+      accept-float-as-int: false
+  flyway:
+    enabled: true
+server:
+  port: ${PLATFORM_PORT:8080}
+  tomcat:
+    # 登录表单在框架解析前限长；认证JSON由入口过滤器有界读取。
+    max-http-form-post-size: 16KB
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+
+platform:
+  organization:
+    imports:
+      # 临时任务到期后保留24小时；已提交摘要保留7天，清理不删除永久审计。
+      expired-retention: ${PLATFORM_IMPORT_EXPIRED_RETENTION:24h}
+      committed-retention: ${PLATFORM_IMPORT_COMMITTED_RETENTION:7d}
+      cleanup-batch-size: ${PLATFORM_IMPORT_CLEANUP_BATCH_SIZE:100}
+      cleanup-delay: ${PLATFORM_IMPORT_CLEANUP_DELAY:PT1H}
+  bootstrap:
+    username: ${PLATFORM_BOOTSTRAP_USERNAME:}
+    password: ${PLATFORM_BOOTSTRAP_PASSWORD:}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    arg-name-based-constructor-auto-mapping: true
+spring.servlet.multipart.max-file-size: 20MB
+spring.servlet.multipart.max-request-size: 21MB
+
+# 日志按天和容量滚动；生产部署应挂载持久目录并限制读取权限。
+logging:
+  file:
+    path: ${PLATFORM_LOG_PATH:logs}
+
+# 探针只暴露最小存活和就绪状态，不开放配置、环境或数据库详情。
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,sessionStorage
+
+# 认证部署选项；默认DB且不连接Redis，开启OIDC才读取企业发现元数据。
+platform.security.public-base-url: ${PLATFORM_PUBLIC_BASE_URL:http://127.0.0.1:8080}
+platform.security.session.store: ${PLATFORM_SESSION_STORE:DB}
+platform.security.session.cookie-name: ${PLATFORM_SESSION_COOKIE_NAME:SESSION}
+platform.security.session.redis-namespace: ${PLATFORM_SESSION_REDIS_NAMESPACE:ai-platform:local:session}
+platform.security.session.redis.host: ${PLATFORM_SESSION_REDIS_HOST:127.0.0.1}
+platform.security.session.redis.port: ${PLATFORM_SESSION_REDIS_PORT:6379}
+platform.security.session.redis.database: ${PLATFORM_SESSION_REDIS_DATABASE:0}
+platform.security.session.redis.username: ${PLATFORM_SESSION_REDIS_USERNAME:}
+platform.security.session.redis.password: ${PLATFORM_SESSION_REDIS_PASSWORD:}
+platform.security.session.redis.ssl: ${PLATFORM_SESSION_REDIS_TLS:false}
+platform.security.oidc.enabled: ${PLATFORM_OIDC_ENABLED:false}
+platform.security.oidc.display-name: ${PLATFORM_OIDC_DISPLAY_NAME:企业单点登录}
+platform.security.oidc.issuer: ${PLATFORM_OIDC_ISSUER:}
+platform.security.oidc.client-id: ${PLATFORM_OIDC_CLIENT_ID:}
+platform.security.oidc.client-secret: ${PLATFORM_OIDC_CLIENT_SECRET:}

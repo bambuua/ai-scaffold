@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusAI Studio — 企业级 AI 智能研发平台工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          },
+          colors: {
+            canvas: { light: '#F8FAFC', dark: '#090D16' },
+            surface: { light: '#FFFFFF', dark: '#111623' },
+            subtle: { light: '#F1F5F9', dark: '#182032' },
+            borderline: { light: '#E2E8F0', dark: '#232D42' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+    @keyframes statusPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .animate-status-pulse { animation: statusPulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    .nav-transition { transition: width 0.18s cubic-bezier(0.2, 0, 0, 1); }
+    .resizer-handle:hover, .resizer-handle.active { background-color: #4F46E5; }
+  </style>
+</head>
+<body class="bg-canvas-light dark:bg-canvas-dark text-slate-800 dark:text-slate-100 h-screen w-screen overflow-hidden flex flex-col select-none text-[13px]">
+
+  <!-- ==================== 1. 顶部全局导航栏 ==================== -->
+  <header class="h-12 shrink-0 bg-surface-light dark:bg-surface-dark border-b border-borderline-light dark:border-borderline-dark px-3 flex items-center justify-between gap-2 z-30">
+    <!-- 左侧：品牌 + 折叠 + 环境切换 + 面包屑 -->
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="sidebar-toggle-btn" onclick="toggleSidebarMode()" title="展开/收起侧边栏 (⌘B)"
+        class="p-1.5 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-6 h-6 rounded-md bg-indigo-600 flex items-center justify-center text-white font-bold text-xs shadow-xs">N</div>
+        <span class="font-semibold text-sm tracking-tight text-slate-900 dark:text-white hidden sm:inline">NexusAI</span>
+      </div>
+
+      <span class="text-slate-300 dark:text-slate-700 hidden sm:inline">/</span>
+
+      <!-- 环境切换器 -->
+      <div class="relative shrink-0">
+        <button id="env-trigger" onclick="toggleTopPopover('env-popover')"
+          class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium bg-subtle-light dark:bg-subtle-dark hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-borderline-light dark:border-borderline-dark transition-colors">
+          <span id="env-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="env-label" class="font-mono text-[11px] text-slate-700 dark:text-slate-200">PROD-CN-EAST</span>
+          <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="env-popover" class="hidden absolute left-0 mt-1.5 w-52 rounded-lg bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark shadow-lg py-1 z-50">
+          <div class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">切换研发目标集群</div>
+          <button onclick="selectEnv('PROD-CN-EAST', 'emerald', '生产华东主集群')" class="w-full px-2.5 py-1.5 text-left text-xs hover:bg-subtle-light dark:hover:bg-subtle-dark flex items-center justify-between">
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="font-mono">PROD-CN-EAST</span></span>
+            <span class="text-[10px] text-slate-400">主集群</span>
+          </button>
+          <button onclick="selectEnv('STAGING-AI-02', 'amber', '预发沙箱验证集群')" class="w-full px-2.5 py-1.5 text-left text-xs hover:bg-subtle-light dark:hover:bg-subtle-dark flex items-center justify-between">
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span class="font-mono">STAGING-AI-02</span></span>
+            <span class="text-[10px] text-slate-400">预发环境</span>
+          </button>
+          <button onclick="selectEnv('DEV-SANDBOX', 'indigo', '个人实验隔离环境')" class="w-full px-2.5 py-1.5 text-left text-xs hover:bg-subtle-light dark:hover:bg-subtle-dark flex items-center justify-between">
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span><span class="font-mono">DEV-SANDBOX</span></span>
+            <span class="text-[10px] text-slate-400">研发沙箱</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 面包屑 -->
+      <div class="hidden lg:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 min-w-0">
+        <span class="text-slate-300 dark:text-slate-700">/</span>
+        <span id="breadcrumb-group" class="truncate">执行与编排</span>
+        <span>/</span>
+        <span id="breadcrumb-page" class="font-medium text-slate-800 dark:text-slate-100 truncate">统一执行计划</span>
+      </div>
+    </div>
+
+    <!-- 中间：全局命令检索 -->
+    <button onclick="openCommandPalette()"
+      class="hidden md:flex items-center justify-between w-64 lg:w-80 h-7 px-2.5 rounded-md bg-subtle-light dark:bg-subtle-dark hover:bg-slate-200/70 dark:hover:bg-slate-800/80 border border-borderline-light dark:border-borderline-dark text-xs text-slate-400 transition-colors">
+      <span class="flex items-center gap-1.5 truncate">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="truncate">检索模块、部门、用户、角色或节点...</span>
+      </span>
+      <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-surface-light dark:bg-surface-dark rounded border border-borderline-light dark:border-borderline-dark text-slate-500">⌘K</kbd>
+    </button>
+
+    <!-- 右侧：状态胶囊 + 新建执行 + 布局契约 + 通知中心 + 主题 + 检查器 + 账号 -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="switchView('execution-plan')" title="点击定位当前流式执行计划"
+        class="hidden xl:inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 hover:opacity-90 transition-opacity">
+        <span id="top-active-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-status-pulse"></span>
+        <span id="top-active-text">1 项待签批门禁</span>
+      </button>
+
+      <button onclick="openNewPlanModal()"
+        class="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium shadow-2xs transition-colors">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <span class="hidden sm:inline">新建执行</span>
+      </button>
+
+      <button onclick="openLayoutContractModal()" title="查看全平台可点击项与布局约束契约"
+        class="hidden md:inline-flex items-center gap-1 h-7 px-2 rounded-md border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark hover:bg-subtle-light dark:hover:bg-subtle-dark text-slate-600 dark:text-slate-300 text-xs transition-colors">
+        <svg class="w-3.5 h-3.5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        <span>契约</span>
+      </button>
+
+      <!-- 通知中心 -->
+      <div class="relative">
+        <button onclick="toggleTopPopover('notif-popover')" title="消息与审批通知中心"
+          class="relative p-1.5 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span id="notif-badge" class="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-mono font-semibold flex items-center justify-center tabular-nums">3</span>
+        </button>
+
+        <div id="notif-popover" class="hidden absolute right-0 mt-1.5 w-80 sm:w-96 rounded-xl bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark shadow-xl z-50 overflow-hidden">
+          <div class="px-3.5 py-2.5 border-b border-borderline-light dark:border-borderline-dark flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-xs text-slate-900 dark:text-white">平台消息通知</span>
+              <span id="notif-unread-count" class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-mono text-[10px]">3 未读</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <button onclick="markAllNotificationsRead()" class="text-indigo-600 dark:text-indigo-400 hover:underline">全部已读</button>
+              <span class="text-slate-300 dark:text-slate-700">|</span>
+              <button onclick="clearReadNotifications()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">清空已读</button>
+            </div>
+          </div>
+          <div class="px-3 py-1.5 border-b border-borderline-light dark:border-borderline-dark bg-subtle-light/50 dark:bg-subtle-dark/50 flex items-center gap-1 text-[11px]">
+            <button onclick="setNotifFilter('all')" data-notif-tab="all" class="notif-tab px-2 py-0.5 rounded bg-surface-light dark:bg-surface-dark text-slate-900 dark:text-white font-medium shadow-2xs">全部</button>
+            <button onclick="setNotifFilter('gate')" data-notif-tab="gate" class="notif-tab px-2 py-0.5 rounded text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">门禁审批</button>
+            <button onclick="setNotifFilter('build')" data-notif-tab="build" class="notif-tab px-2 py-0.5 rounded text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">流水线</button>
+            <button onclick="setNotifFilter('iam')" data-notif-tab="iam" class="notif-tab px-2 py-0.5 rounded text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">权限治理</button>
+          </div>
+          <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-borderline-light dark:divide-borderline-dark"></div>
+        </div>
+      </div>
+
+      <!-- 主题切换 -->
+      <button onclick="toggleTheme()" title="切换深色/浅色模式"
+        class="p-1.5 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors">
+        <svg class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+
+      <!-- 检查器抽屉开关 -->
+      <button id="inspector-toggle-btn" onclick="toggleInspector()" title="显示/隐藏右侧上下文检查器"
+        class="p-1.5 rounded-md text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg>
+      </button>
+
+      <!-- 用户头像菜单 -->
+      <div class="relative">
+        <button onclick="toggleTopPopover('user-popover')" class="flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-md hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors">
+          <div class="w-6 h-6 rounded-full bg-slate-800 dark:bg-indigo-500 text-white text-[11px] font-semibold flex items-center justify-center">林</div>
+          <span class="hidden xl:inline text-xs font-medium text-slate-700 dark:text-slate-200">林默 · 架构师</span>
+        </button>
+        <div id="user-popover" class="hidden absolute right-0 mt-1.5 w-56 rounded-xl bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark shadow-xl py-1.5 z-50 text-xs">
+          <div class="px-3 py-2 border-b border-borderline-light dark:border-borderline-dark">
+            <div class="font-semibold text-slate-900 dark:text-white">林默 (lin.mo@nexus-ai.io)</div>
+            <div class="text-[11px] text-slate-400 mt-0.5 font-mono">ROLE: PRINCIPAL_ARCHITECT</div>
+          </div>
+          <button onclick="switchView('sys-users'); closeAllPopovers();" class="w-full px-3 py-1.5 text-left hover:bg-subtle-light dark:hover:bg-subtle-dark flex items-center justify-between">
+            <span>个人账号与组织归属</span><span class="font-mono text-[10px] text-slate-400">IAM</span>
+          </button>
+          <button onclick="switchView('sys-roles'); closeAllPopovers();" class="w-full px-3 py-1.5 text-left hover:bg-subtle-light dark:hover:bg-subtle-dark flex items-center justify-between">
+            <span>我的角色权限位 (6/6)</span><span class="font-mono text-[10px] text-emerald-500">ROOT</span>
+          </button>
+          <button onclick="openLayoutContractModal(); closeAllPopovers();" class="w-full px-3 py-1.5 text-left hover:bg-subtle-light dark:hover:bg-subtle-dark flex items-center justify-between">
+            <span>UI 规范与布局契约</span><span class="font-mono text-[10px] text-indigo-500">SPEC</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. 主体三栏工作台容器 ==================== -->
+  <div class="flex-1 min-h-0 flex overflow-hidden relative">
+
+    <!-- 2A. 左侧模块化可折叠手风琴导航 -->
+    <aside id="left-sidebar" class="nav-transition w-60 shrink-0 bg-surface-light dark:bg-surface-dark border-r border-borderline-light dark:border-borderline-dark flex flex-col justify-between overflow-hidden z-20">
+      <div id="sidebar-nav-container" class="flex-1 overflow-y-auto py-2.5 px-2 space-y-2.5"></div>
+
+      <!-- 侧边栏底部快捷信息 -->
+      <div class="p-2 border-t border-borderline-light dark:border-borderline-dark shrink-0">
+        <div id="sidebar-footer-expanded" class="px-2 py-1.5 rounded-lg bg-subtle-light/70 dark:bg-subtle-dark/70 flex items-center justify-between text-[11px]">
+          <div class="min-w-0">
+            <div class="font-medium text-slate-700 dark:text-slate-200 truncate">多租户 RBAC 已启用</div>
+            <div class="font-mono text-[10px] text-slate-400 truncate">5 大模块 · 12 个功能视图</div>
+          </div>
+          <button onclick="toggleAllGroups()" title="全部展开/折叠模块分组" class="p-1 rounded hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-500 shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          </button>
+        </div>
+        <button id="sidebar-footer-collapsed" onclick="toggleSidebarMode()" title="展开侧边栏 (⌘B)"
+          class="hidden w-full py-1.5 rounded-md hover:bg-subtle-light dark:hover:bg-subtle-dark flex items-center justify-center text-slate-500">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 2B. 中间主工作区 -->
+    <main class="flex-1 min-w-0 min-h-0 flex flex-col bg-canvas-light dark:bg-canvas-dark overflow-hidden">
+      <!-- 动态视图渲染区（统一由 renderMainView 控制，避免多个 hidden 区块冲突） -->
+      <div id="main-workspace-container" class="flex-1 min-h-0 flex flex-col overflow-hidden"></div>
+    </main>
+
+    <!-- 拖拽调节手柄 -->
+    <div id="inspector-resizer" class="resizer-handle w-1 shrink-0 cursor-col-resize bg-borderline-light/70 dark:bg-borderline-dark/70 transition-colors z-20"></div>
+
+    <!-- 2C. 右侧上下文检查器（面向用户的实际操作面板） -->
+    <aside id="right-inspector" style="width: 410px;"
+      class="shrink-0 bg-surface-light dark:bg-surface-dark border-l border-borderline-light dark:border-borderline-dark flex flex-col min-h-0 overflow-hidden z-20">
+      <!-- 检查器顶部标题栏 -->
+      <div class="h-11 px-3.5 border-b border-borderline-light dark:border-borderline-dark flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="inspector-type-badge" class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-mono text-[10px] font-semibold">NODE</span>
+            <h2 id="inspector-title" class="font-semibold text-xs text-slate-900 dark:text-white truncate">STEP 04 · 人工门禁审批</h2>
+          </div>
+          <p id="inspector-subtitle" class="text-[11px] text-slate-400 font-mono truncate">HITL-Governance-Gate · 架构合规与 Diff 签批</p>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="copyInspectorPayload()" title="复制当前配置/对象 JSON"
+            class="p-1.5 rounded hover:bg-subtle-light dark:hover:bg-subtle-dark text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          </button>
+          <button onclick="toggleInspectorMaximize()" title="最大化/还原操作面板"
+            class="p-1.5 rounded hover:bg-subtle-light dark:hover:bg-subtle-dark text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+          </button>
+          <button onclick="toggleInspector()" title="收起右侧面板"
+            class="p-1.5 rounded hover:bg-subtle-light dark:hover:bg-subtle-dark text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 检查器内容滚动容器（直接聚焦业务操作，不设 Diff/JSON 底层 Tab） -->
+      <div id="inspector-body" class="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 text-xs"></div>
+    </aside>
+  </div>
+
+  <!-- ==================== 3. 全局命令面板 Modal (⌘K) ==================== -->
+  <div id="command-modal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px] flex items-start justify-center pt-20 p-4">
+    <div class="w-full max-w-lg rounded-xl bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark shadow-2xl overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-borderline-light dark:border-borderline-dark flex items-center gap-2">
+        <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="command-input" type="text" oninput="renderCommandResults()" placeholder="输入功能模块、组织部门、角色或操作指令..."
+          class="w-full bg-transparent text-xs text-slate-900 dark:text-white focus:outline-none" />
+        <button onclick="closeCommandPalette()" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-subtle-light dark:bg-subtle-dark text-slate-400">ESC</button>
+      </div>
+      <div id="command-results" class="max-h-72 overflow-y-auto divide-y divide-borderline-light/60 dark:divide-borderline-dark/60"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 新建执行计划 Modal ==================== -->
+  <div id="new-plan-modal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-borderline-light dark:border-borderline-dark flex items-center justify-between">
+        <h3 class="font-semibold text-sm text-slate-900 dark:text-white">新建 AI 研发执行计划</h3>
+        <button onclick="closeNewPlanModal()" class="p-1 rounded hover:bg-subtle-light dark:hover:bg-subtle-dark text-slate-400">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="submitNewPlan(event)" class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">任务名称 / 需求编号</label>
+          <input id="new-plan-name" required value="REQ-2094 · 跨境清算账务幂等与对账补偿引擎"
+            class="w-full h-8 px-2.5 rounded-md border border-borderline-light dark:border-borderline-dark bg-canvas-light dark:bg-canvas-dark text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">多模式研发蓝图</label>
+            <select id="new-plan-bp" class="w-full h-8 px-2 rounded-md border border-borderline-light dark:border-borderline-dark bg-canvas-light dark:bg-canvas-dark">
+              <option value="BP-FIN-DDD-v4">金融核心 DDD 交付流</option>
+              <option value="BP-API-GATEWAY-v2">高并发网关治理蓝图</option>
+              <option value="BP-SQL-MIGRATE-v3">Zero-Downtime DDL 变更</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">归属研发团队</label>
+            <select id="new-plan-dept" class="w-full h-8 px-2 rounded-md border border-borderline-light dark:border-borderline-dark bg-canvas-light dark:bg-canvas-dark">
+              <option value="核心交易架构组">核心交易架构组</option>
+              <option value="AI 平台基础设施部">AI 平台基础设施部</option>
+              <option value="支付清结算研发组">支付清结算研发组</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-borderline-light dark:border-borderline-dark flex items-center justify-end gap-2">
+          <button type="button" onclick="closeNewPlanModal()" class="h-8 px-3 rounded-md border border-borderline-light dark:border-borderline-dark hover:bg-subtle-light dark:hover:bg-subtle-dark">取消</button>
+          <button type="submit" class="h-8 px-3.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-medium">创建并启动流式执行</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 5. 布局与点击交互契约说明 Modal ==================== -->
+  <div id="layout-contract-modal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[82vh] rounded-xl bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-borderline-light dark:border-borderline-dark flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-semibold text-sm text-slate-900 dark:text-white">AI 研发平台 UI 规范与可点击元素展示契约</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">三栏协同工作台 · 统一点击反馈 · 系统基础管理权限闭环</p>
+        </div>
+        <button onclick="closeLayoutContractModal()" class="p-1 rounded hover:bg-subtle-light dark:hover:bg-subtle-dark text-slate-400">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="p-3 rounded-lg border border-borderline-light dark:border-borderline-dark bg-subtle-light/40 dark:bg-subtle-dark/40">
+          <div class="font-semibold text-slate-900 dark:text-white mb-1">1. 统一三栏工作台骨架</div>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">左侧为 5 大业务模块可折叠手风琴导航（支持 240px ↔ 56px 窄轨切换）；中部为独立滚动主工作区；右侧为可拖拽调宽的上下文检查器。</p>
+        </div>
+        <div class="p-3 rounded-lg border border-borderline-light dark:border-borderline-dark bg-subtle-light/40 dark:bg-subtle-dark/40">
+          <div class="font-semibold text-slate-900 dark:text-white mb-1">2. 点击即联动右侧检查器</div>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">点击任意流水线节点、蓝图、领域模型、连接器、组织部门、员工账号、角色或菜单项，右侧检查器立即同步结构化属性、实时日志/Diff 与 JSON 载荷。</p>
+        </div>
+        <div class="p-3 rounded-lg border border-borderline-light dark:border-borderline-dark bg-subtle-light/40 dark:bg-subtle-dark/40">
+          <div class="font-semibold text-slate-900 dark:text-white mb-1">3. 系统基础管理 (IAM & RBAC)</div>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">内置机构部门树、左树右表用户筛选与启停、交互式角色权限位矩阵（带防锁死保护）以及前端菜单路由与动作权限注册管理。</p>
+        </div>
+        <div class="p-3 rounded-lg border border-borderline-light dark:border-borderline-dark bg-subtle-light/40 dark:bg-subtle-dark/40">
+          <div class="font-semibold text-slate-900 dark:text-white mb-1">4. 高密度防溢出与有界滚动</div>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">所有表格与列表使用独立内部滚动容器，单行字段强制 <code class="font-mono">truncate</code>，数字指标强制 <code class="font-mono">tabular-nums</code>，杜绝页面整体撑爆。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知栈（最多 3 条） -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== 1. 核心数据状态与导航定义 ====================
+    const navModules = [
+      {
+        id: 'exec-group',
+        title: '执行与编排',
+        items: [
+          { id: 'execution-plan', label: '统一执行计划', badgeText: '待审批', badgeType: 'warning', hasAlertDot: true },
+          { id: 'blueprints', label: '多模式研发蓝图', badgeText: '6', badgeType: 'neutral' }
+        ]
+      },
+      {
+        id: 'asset-group',
+        title: '知识与资产底座',
+        items: [
+          { id: 'master-data', label: '主数据与领域模型', badgeText: '14', badgeType: 'neutral' },
+          { id: 'tech-assets', label: '技术资产与规范库', badgeText: '38', badgeType: 'neutral' }
+        ]
+      },
+      {
+        id: 'toolchain-group',
+        title: '研发工具链集成',
+        items: [
+          { id: 'connectors', label: 'Git & Jenkins 连接器', badgeText: '在线', badgeType: 'success' },
+          { id: 'evals', label: '提示词与评测基准', badgeText: '98.4%', badgeType: 'neutral' }
+        ]
+      },
+      {
+        id: 'gov-group',
+        title: '治理与可观测',
+        items: [
+          { id: 'audit-logs', label: '生命周期门禁审计', badgeText: '24', badgeType: 'neutral' },
+          { id: 'cost-billing', label: 'Token 算力与配额', badgeText: '$412', badgeType: 'neutral' }
+        ]
+      },
+      {
+        id: 'iam-group',
+        title: '系统与组织基础管理',
+        items: [
+          { id: 'sys-org', label: '机构与部门管理', badgeText: '6 组织', badgeType: 'neutral' },
+          { id: 'sys-users', label: '用户与账号管理', badgeText: '6 人', badgeType: 'neutral' },
+          { id: 'sys-roles', label: '角色与权限矩阵', badgeText: '4 角色', badgeType: 'neutral' },
+          { id: 'sys-menus', label: '菜单与路由权限', badgeText: '12 项', badgeType: 'neutral' }
+        ]
+      }
+    ];
+
+    const state = {
+      activeView: 'execution-plan',
+      sidebarCollapsed: false,
+      collapsedGroups: {},
+      inspectorOpen: true,
+      inspectorMaximized: false,
+      inspectorTab: 'summary',
+      selectedNodeId: 'step-04',
+      selectedEntity: null,
+      notifFilter: 'all',
+      isStreaming: false,
+      streamTimer: null,
+      selectedOrgFilter: 'ORG-ROOT',
+      userSearchQuery: '',
+      selectedRoleId: 'ROLE-ARCH',
+      nodes: [
+        {
+          id: 'step-01', step: '01', name: '需求语义解析与领域边界对齐', agent: 'DomainArchitect-v4', model: 'gemini-2.5-pro',
+          status: 'succeeded', duration: '4.2s', tokens: '3,840',
+          summary: '已从 PRD 提取 3 个核心聚合根（SettlementOrder, LedgerEntry, ReconBatch）并校验幂等约束。',
+          logs: ['[10:14:01] 加载领域词汇表 MDM-FIN-2026...', '[10:14:03] 识别资金核销幂等键: (biz_seq_no + order_id)', '[10:14:05] 输出结构化领域契约 JSON Schema 完成。']
+        },
+        {
+          id: 'step-02', step: '02', name: '多模式架构蓝图与 DDL 推演', agent: 'SchemaPlanner-v3', model: 'gemini-2.5-pro',
+          status: 'succeeded', duration: '6.8s', tokens: '6,120',
+          summary: '生成无锁在线加字段 DDL 脚本与分布式事务补偿状态机，通过静态安全扫描（0 高危）。',
+          logs: ['[10:14:06] 匹配蓝图策略: BP-FIN-DDD-v4', '[10:14:09] 校验索引覆盖率与行锁升级风险: PASS', '[10:14:12] 生成 Flyway V2026.12.09__add_idempotent_key.sql']
+        },
+        {
+          id: 'step-03', step: '03', name: '核心服务代码生成与单测合成', agent: 'CodeGen-Java21', model: 'claude-3-7-sonnet',
+          status: 'succeeded', duration: '11.4s', tokens: '14,520',
+          summary: '生成 SettlementServiceImpl 核心实现及 18 组边界单测用例，行覆盖率 94.2%。',
+          logs: ['[10:14:13] 注入企业编码规范: JAVA-FIN-STRICT-2026', '[10:14:19] 生成 SettlementServiceImpl.java (+48 / -12)', '[10:14:24] JUnit5 本地沙箱验证: 18/18 Passed']
+        },
+        {
+          id: 'step-04', step: '04', name: '人工门禁审批：架构合规与 Diff 签批', agent: 'HITL-Governance-Gate', model: 'policy-engine-v2',
+          status: 'approval', duration: '等待签批', tokens: '1,290',
+          summary: '检测到涉及清结算核心账务方法变更与高精度舍入策略调整，需架构师审阅 Diff 后放行。',
+          logs: ['[10:14:25] 触发高敏资产保护规则: ASSET-LEDGER-CORE', '[10:14:25] 已通知审批组: 金融核心架构委员会 (林默)', '[10:14:26] 流水线已挂起，等待人工签批指令...']
+        },
+        {
+          id: 'step-05', step: '05', name: 'GitLab 自动建分支与 Merge Request', agent: 'GitOps-Connector', model: 'tool-gitlab-v4',
+          status: 'queued', duration: '--', tokens: '0',
+          summary: '待门禁放行后自动创建 feat/ai-req-2094 分支，推送代码并关联 Jira 单据。',
+          logs: ['[QUEUE] 等待前置节点 STEP-04 审批通过...']
+        },
+        {
+          id: 'step-06', step: '06', name: 'Jenkins CI 构建与灰度金丝雀发布', agent: 'Jenkins-Pipeline-Bot', model: 'tool-jenkins-lts',
+          status: 'queued', duration: '--', tokens: '0',
+          summary: '触发 fin-settlement-core-ci 流水线，执行 SonarQube 门禁并部署 5% 灰度流量。',
+          logs: ['[QUEUE] 等待前置节点 STEP-05 完成...']
+        }
+      ],
+      notifications: [
+        { id: 'N-101', type: 'gate', title: 'STEP 04 门禁待签批：清结算幂等改造', desc: 'SettlementServiceImpl 涉及资金舍入策略变更，请审阅 Diff。', time: '2 分钟前', unread: true, targetView: 'execution-plan', targetNode: 'step-04' },
+        { id: 'N-102', type: 'iam', title: '新增研发角色权限变更申请', desc: '陈思远申请加入「核心交易架构组」并授予 gate:approve 权限。', time: '18 分钟前', unread: true, targetView: 'sys-roles' },
+        { id: 'N-103', type: 'build', title: 'Jenkins 蓝图模板基线验证通过', desc: 'BP-FIN-DDD-v4 在 STAGING-AI-02 连续 20 次构建零失败。', time: '1 小时前', unread: true, targetView: 'connectors' },
+        { id: 'N-104', type: 'iam', title: '组织月度 Token 配额自动扩容', desc: 'AI 平台基础设施部配额利用率达 80%，已触发弹性策略。', time: '3 小时前', unread: false, targetView: 'sys-org' }
+      ],
+      // 系统基础管理数据
+      orgs: [
+        { id: 'ORG-ROOT', parentId: null, level: 0, name: 'NexusAI 集团研发总院', code: 'NEXUS-HQ', type: '法人总部', leader: '林默', members: 142, quota: '50M / 月', status: '启用' },
+        { id: 'ORG-FIN', parentId: 'ORG-ROOT', level: 1, name: '金融核心与清结算研发中心', code: 'FIN-CORE-DC', type: '一级部门', leader: '周明远', members: 58, quota: '22M / 月', status: '启用' },
+        { id: 'ORG-FIN-TRD', parentId: 'ORG-FIN', level: 2, name: '核心交易架构组', code: 'FIN-TRD-ARCH', type: '敏捷团队', leader: '林默', members: 16, quota: '9M / 月', status: '启用' },
+        { id: 'ORG-FIN-STL', parentId: 'ORG-FIN', level: 2, name: '支付清结算研发组', code: 'FIN-STL-DEV', type: '敏捷团队', leader: '陈思远', members: 24, quota: '8M / 月', status: '启用' },
+        { id: 'ORG-AI', parentId: 'ORG-ROOT', level: 1, name: 'AI 平台基础设施部', code: 'AI-INFRA-DEPT', type: '一级部门', leader: '苏瑾', members: 46, quota: '18M / 月', status: '启用' },
+        { id: 'ORG-SEC', parentId: 'ORG-ROOT', level: 1, name: '信息安全与合规治理部', code: 'SEC-GOV-DEPT', type: '一级部门', leader: '赵启明', members: 19, quota: '5M / 月', status: '启用' }
+      ],
+      users: [
+        { id: 'USR-001', name: '林默', email: 'lin.mo@nexus-ai.io', orgId: 'ORG-FIN-TRD', orgName: '核心交易架构组', roleId: 'ROLE-ARCH', roleName: '首席系统架构师', mfa: true, lastLogin: '刚刚', status: 'active' },
+        { id: 'USR-002', name: '苏瑾', email: 'su.jin@nexus-ai.io', orgId: 'ORG-AI', orgName: 'AI 平台基础设施部', roleId: 'ROLE-ADMIN', roleName: '平台超级管理员', mfa: true, lastLogin: '12 分钟前', status: 'active' },
+        { id: 'USR-003', name: '陈思远', email: 'chen.sy@nexus-ai.io', orgId: 'ORG-FIN-STL', orgName: '支付清结算研发组', roleId: 'ROLE-DEV', roleName: '高级研发工程师', mfa: true, lastLogin: '1 小时前', status: 'active' },
+        { id: 'USR-004', name: '周明远', email: 'zhou.my@nexus-ai.io', orgId: 'ORG-FIN', orgName: '金融核心与清结算研发中心', roleId: 'ROLE-ARCH', roleName: '首席系统架构师', mfa: true, lastLogin: '3 小时前', status: 'active' },
+        { id: 'USR-005', name: '赵启明', email: 'zhao.qm@nexus-ai.io', orgId: 'ORG-SEC', orgName: '信息安全与合规治理部', roleId: 'ROLE-AUDIT', roleName: '安全合规审计员', mfa: true, lastLogin: '昨天 19:40', status: 'active' },
+        { id: 'USR-006', name: '陆子昂', email: 'lu.za@nexus-ai.io', orgId: 'ORG-FIN-STL', orgName: '支付清结算研发组', roleId: 'ROLE-DEV', roleName: '高级研发工程师', mfa: false, lastLogin: '5 天前', status: 'frozen' }
+      ],
+      roles: [
+        {
+          id: 'ROLE-ADMIN', name: '平台超级管理员', code: 'SUPER_ADMIN', builtIn: true, userCount: 1,
+          desc: '拥有全租户组织架构、RBAC 权限模型、连接器凭证及所有执行计划的最高管理权限。',
+          perms: ['plan:run', 'gate:approve', 'blueprint:publish', 'mdm:write', 'connector:admin', 'iam:manage']
+        },
+        {
+          id: 'ROLE-ARCH', name: '首席系统架构师', code: 'PRINCIPAL_ARCHITECT', builtIn: true, userCount: 2,
+          desc: '负责多模式蓝图编排、领域主数据治理以及高敏生产变更的人工门禁签批（HITL）。',
+          perms: ['plan:run', 'gate:approve', 'blueprint:publish', 'mdm:write']
+        },
+        {
+          id: 'ROLE-DEV', name: '高级研发工程师', code: 'SENIOR_DEVELOPER', builtIn: false, userCount: 2,
+          desc: '可创建并运行 AI 研发执行计划、查看实时日志与代码 Diff，无权自批生产门禁。',
+          perms: ['plan:run', 'mdm:write']
+        },
+        {
+          id: 'ROLE-AUDIT', name: '安全合规审计员', code: 'SECURITY_AUDITOR', builtIn: false, userCount: 1,
+          desc: '只读审计全链路门禁签批记录、Token 配额消耗与组织权限变更轨迹。',
+          perms: ['gate:approve']
+        }
+      ],
+      menus: [
+        { id: 'MN-01', module: '执行与编排', name: '统一执行计划', path: '/workspace/execution-plan', permCode: 'plan:run', type: '页面路由', visible: true, order: 10 },
+        { id: 'MN-02', module: '执行与编排', name: '人工门禁签批按钮', path: 'action:gate:approve', permCode: 'gate:approve', type: '按钮动作', visible: true, order: 11 },
+        { id: 'MN-03', module: '执行与编排', name: '多模式研发蓝图', path: '/workspace/blueprints', permCode: 'blueprint:publish', type: '页面路由', visible: true, order: 20 },
+        { id: 'MN-04', module: '知识与资产底座', name: '主数据与领域模型', path: '/assets/master-data', permCode: 'mdm:write', type: '页面路由', visible: true, order: 30 },
+        { id: 'MN-05', module: '研发工具链集成', name: 'Git & Jenkins 连接器', path: '/integrations/connectors', permCode: 'connector:admin', type: '页面路由', visible: true, order: 40 },
+        { id: 'MN-06', module: '系统与组织基础管理', name: '机构与部门管理', path: '/system/organizations', permCode: 'iam:manage', type: '页面路由', visible: true, order: 50 },
+        { id: 'MN-07', module: '系统与组织基础管理', name: '用户与账号管理', path: '/system/users', permCode: 'iam:manage', type: '页面路由', visible: true, order: 51 },
+        { id: 'MN-08', module: '系统与组织基础管理', name: '角色与权限矩阵', path: '/system/roles', permCode: 'iam:manage', type: '页面路由', visible: true, order: 52 },
+        { id: 'MN-09', module: '系统与组织基础管理', name: '菜单与路由权限', path: '/system/menus', permCode: 'iam:manage', type: '页面路由', visible: true, order: 53 }
+      ]
+    };
+
+    const permissionCatalog = [
+      { key: 'plan:run', label: '发起/重跑 AI 执行计划', desc: '允许创建执行批次、触发流式代码生成与单步调试' },
+      { key: 'gate:approve', label: '生产人工门禁签批 (HITL)', desc: '允许在 STEP 04 批准或驳回高敏代码与 DDL 变更' },
+      { key: 'blueprint:publish', label: '发布/修改多模式蓝图', desc: '允许编排研发蓝图阶段节点与绑定默认模型路由' },
+      { key: 'mdm:write', label: '编辑领域主数据与资产', desc: '允许修改领域聚合根字段、技术资产护栏策略' },
+      { key: 'connector:admin', label: '管理 Git/Jenkins 连接器', desc: '允许配置外部工具链端点、轮换凭证与调整配额' },
+      { key: 'iam:manage', label: '组织机构与 RBAC 权限管理', desc: '允许增删改机构部门、用户账号、角色与菜单路由' }
+    ];
+
+    const statusConfig = {
+      succeeded: { label: '已完成', badge: 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800', dot: 'bg-emerald-500' },
+      running: { label: '流式中', badge: 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800', dot: 'bg-indigo-500 animate-status-pulse' },
+      approval: { label: '待审批', badge: 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800', dot: 'bg-amber-500 animate-status-pulse' },
+      failed: { label: '已驳回', badge: 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800', dot: 'bg-rose-500' },
+      queued: { label: '排队中', badge: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700', dot: 'bg-slate-400' }
+    };
+
+    const sampleDiffLines = [
+      { type: 'ctx', oldN: 41, newN: 41, code: '@Transactional(rollbackFor = Exception.class)' },
+      { type: 'ctx', oldN: 42, newN: 42, code: 'public SettlementResult settleOrder(SettlementCmd cmd) {' },
+      { type: 'del', oldN: 43, newN: '', code: '    LedgerEntry entry = ledgerRepo.findByOrderId(cmd.getOrderId());' },
+      { type: 'add', oldN: '', newN: 43, code: '    // Enforce composite idempotency key (biz_seq_no + order_id)' },
+      { type: 'add', oldN: '', newN: 44, code: '    LedgerEntry entry = ledgerRepo.findByBizSeqNoForUpdate(cmd.getBizSeqNo(), cmd.getOrderId());' },
+      { type: 'ctx', oldN: 44, newN: 45, code: '    if (entry.isSettled()) return SettlementResult.idempotentHit(entry.getVoucherNo());' },
+      { type: 'del', oldN: 45, newN: '', code: '    BigDecimal fee = cmd.getAmount().multiply(cmd.getRate());' },
+      { type: 'add', oldN: '', newN: 46, code: '    BigDecimal fee = cmd.getAmount().multiply(cmd.getRate()).setScale(2, RoundingMode.HALF_EVEN);' },
+      { type: 'ctx', oldN: 46, newN: 47, code: '    entry.markSettled(fee, Instant.now());' },
+      { type: 'ctx', oldN: 47, newN: 48, code: '    return SettlementResult.success(ledgerRepo.save(entry));' },
+      { type: 'ctx', oldN: 48, newN: 49, code: '}' }
+    ];
+
+    // ==================== 2. 侧边手风琴导航渲染 ====================
+    function getNavIcon(id) {
+      const icons = {
+        'execution-plan': '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+        'blueprints': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><path d="M10 6.5h4M17.5 10v4"/>',
+        'master-data': '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>',
+        'tech-assets': '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+        'connectors': '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
+        'evals': '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+        'audit-logs': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>',
+        'cost-billing': '<line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+        'sys-org': '<rect width="7" height="7" x="8.5" y="2" rx="1"/><rect width="7" height="7" x="2" y="15" rx="1"/><rect width="7" height="7" x="15" y="15" rx="1"/><path d="M12 9v3M5.5 15v-3h13v3"/>',
+        'sys-users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'sys-roles': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><circle cx="12" cy="11" r="2"/>',
+        'sys-menus': '<line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>'
+      };
+      return `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[id] || ''}</svg>`;
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('sidebar-nav-container');
+      const sidebar = document.getElementById('left-sidebar');
+      const footerExp = document.getElementById('sidebar-footer-expanded');
+      const footerCol = document.getElementById('sidebar-footer-collapsed');
+
+      if (state.sidebarCollapsed) {
+        sidebar.classList.remove('w-60');
+        sidebar.classList.add('w-14');
+        footerExp.classList.add('hidden');
+        footerCol.classList.remove('hidden');
+      } else {
+        sidebar.classList.remove('w-14');
+        sidebar.classList.add('w-60');
+        footerExp.classList.remove('hidden');
+        footerCol.classList.add('hidden');
+      }
+
+      container.innerHTML = navModules.map(group => {
+        const isCollapsed = !!state.collapsedGroups[group.id];
+        const hasAlert = group.items.some(i => i.hasAlertDot);
+
+        if (state.sidebarCollapsed) {
+          return `
+            <div class="space-y-1 pb-2 border-b border-borderline-light/70 dark:border-borderline-dark/70 last:border-b-0">
+              ${group.items.map(item => {
+                const active = state.activeView === item.id;
+                return `
+                  <button onclick="switchView('${item.id}')" title="${group.title} · ${item.label}"
+                    class="relative w-full h-9 rounded-lg flex items-center justify-center transition-colors ${active
+                      ? 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300'
+                      : 'text-slate-500 hover:bg-subtle-light dark:hover:bg-subtle-dark hover:text-slate-900 dark:hover:text-white'}">
+                    ${getNavIcon(item.id)}
+                    ${item.hasAlertDot ? '<span class="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-amber-500"></span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="space-y-0.5">
+            <button onclick="toggleNavGroup('${group.id}')"
+              class="w-full px-2 py-1 rounded flex items-center justify-between text-[11px] font-semibold tracking-wide text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
+              <span class="flex items-center gap-1.5 truncate">
+                <span class="truncate">${group.title}</span>
+                ${isCollapsed && hasAlert ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>' : ''}
+              </span>
+              <svg class="w-3 h-3 shrink-0 transition-transform ${isCollapsed ? '-rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            ${isCollapsed ? '' : `
+              <div class="space-y-0.5 pt-0.5">
+                ${group.items.map(item => {
+                  const active = state.activeView === item.id;
+                  const badgeCls = item.badgeType === 'warning'
+                    ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800'
+                    : item.badgeType === 'success'
+                      ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-subtle-light dark:bg-subtle-dark text-slate-500 dark:text-slate-400';
+                  return `
+                    <button onclick="switchView('${item.id}')"
+                      class="w-full h-8 px-2.5 rounded-md flex items-center justify-between gap-2 text-xs transition-colors ${active
+                        ? 'bg-indigo-50/90 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-200 font-medium'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-subtle-light dark:hover:bg-subtle-dark'}">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="${active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}">${getNavIcon(item.id)}</span>
+                        <span class="truncate">${item.label}</span>
+                      </span>
+                      ${item.badgeText ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-mono tabular-nums shrink-0 ${badgeCls}">${item.badgeText}</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleNavGroup(groupId) {
+      state.collapsedGroups[groupId] = !state.collapsedGroups[groupId];
+      renderSidebar();
+    }
+
+    function toggleAllGroups() {
+      const anyOpen = navModules.some(g => !state.collapsedGroups[g.id]);
+      navModules.forEach(g => { state.collapsedGroups[g.id] = anyOpen; });
+      renderSidebar();
+    }
+
+    function toggleSidebarMode() {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      renderSidebar();
+    }
+
+    // ==================== 3. 视图切换与主工作区渲染 ====================
+    function switchView(viewId) {
+      state.activeView = viewId;
+      for (const g of navModules) {
+        const found = g.items.find(i => i.id === viewId);
+        if (found) {
+          document.getElementById('breadcrumb-group').textContent = g.title;
+          document.getElementById('breadcrumb-page').textContent = found.label;
+          break;
+        }
+      }
+      renderSidebar();
+      renderMainWorkspace();
+
+      // 切换系统管理视图时自动同步一个默认实体到右侧检查器
+      if (viewId === 'sys-org') inspectEntity('ORG', state.orgs[0]);
+      else if (viewId === 'sys-users') inspectEntity('USER', state.users[0]);
+      else if (viewId === 'sys-roles') inspectEntity('ROLE', state.roles.find(r => r.id === state.selectedRoleId) || state.roles[0]);
+      else if (viewId === 'sys-menus') inspectEntity('MENU', state.menus[0]);
+      else if (viewId === 'execution-plan') selectNode(state.selectedNodeId);
+    }
+
+    function renderMainWorkspace() {
+      const container = document.getElementById('main-workspace-container');
+      const v = state.activeView;
+
+      if (v === 'execution-plan') {
+        container.innerHTML = renderExecutionPlanView();
+      } else if (v === 'sys-org') {
+        container.innerHTML = renderSysOrgView();
+      } else if (v === 'sys-users') {
+        container.innerHTML = renderSysUsersView();
+      } else if (v === 'sys-roles') {
+        container.innerHTML = renderSysRolesView();
+      } else if (v === 'sys-menus') {
+        container.innerHTML = renderSysMenusView();
+      } else {
+        container.innerHTML = renderDomainModuleView(v);
+      }
+    }
+
+    // --- 视图 A: 统一执行计划 ---
+    function renderExecutionPlanView() {
+      const succeeded = state.nodes.filter(n => n.status === 'succeeded').length;
+      const total = state.nodes.length;
+      const hasApproval = state.nodes.some(n => n.status === 'approval');
+
+      return `
+        <!-- 紧凑上下文头部 -->
+        <div class="px-4 py-3 bg-surface-light dark:bg-surface-dark border-b border-borderline-light dark:border-borderline-dark flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px] text-slate-600 dark:text-slate-300">PLAN-2026-089</span>
+              <h1 class="text-sm font-semibold text-slate-900 dark:text-white truncate">REQ-2094 · 清结算核心账务幂等与舍入精度重构</h1>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border ${hasApproval
+                ? 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                : 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'}">
+                <span class="w-1.5 h-1.5 rounded-full ${hasApproval ? 'bg-amber-500 animate-status-pulse' : 'bg-emerald-500'}"></span>
+                ${hasApproval ? '门禁挂起待签批' : '执行流已就绪'}
+              </span>
+            </div>
+            <div class="flex items-center gap-4 mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums flex-wrap">
+              <span>蓝图: <strong class="text-slate-700 dark:text-slate-200">BP-FIN-DDD-v4</strong></span>
+              <span>阶段完成: <strong class="text-slate-700 dark:text-slate-200">${succeeded}/${total}</strong></span>
+              <span>累计消耗: <strong class="text-slate-700 dark:text-slate-200">25,770 tok ($0.19)</strong></span>
+              <span>归属团队: <strong class="text-slate-700 dark:text-slate-200 font-sans">核心交易架构组</strong></span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="rerunFullPipeline()" class="h-7 px-2.5 rounded-md border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark hover:bg-subtle-light dark:hover:bg-subtle-dark text-xs font-medium flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>重跑全流程</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 流水线卡片列表 -->
+        <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-2.5">
+          ${state.nodes.map(node => {
+            const st = statusConfig[node.status];
+            const isSelected = state.selectedNodeId === node.id;
+            return `
+              <div onclick="selectNode('${node.id}')"
+                class="p-3 rounded-xl border cursor-pointer transition-all ${isSelected
+                  ? 'bg-surface-light dark:bg-surface-dark border-indigo-500 ring-1 ring-indigo-500/30 shadow-xs'
+                  : 'bg-surface-light dark:bg-surface-dark border-borderline-light dark:border-borderline-dark hover:border-slate-300 dark:hover:border-slate-700'}">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">STEP ${node.step}</span>
+                      <span class="font-semibold text-xs text-slate-900 dark:text-white truncate">${node.name}</span>
+                      <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border ${st.badge}">
+                        <span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>
+                        ${st.label}
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${node.summary}</p>
+                  </div>
+                  <div class="text-right font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
+                    <div>${node.duration}</div>
+                    <div class="text-[10px] mt-0.5">${node.tokens} tok</div>
+                  </div>
+                </div>
+                <div class="mt-2 pt-2 border-t border-borderline-light/70 dark:border-borderline-dark/70 flex items-center justify-between text-[11px] text-slate-400">
+                  <span class="font-mono truncate">Agent: ${node.agent} · ${node.model}</span>
+                  ${node.status === 'approval' ? `
+                    <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                      <button onclick="approveGate('${node.id}')" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-medium">批准继续</button>
+                      <button onclick="rejectGate('${node.id}')" class="px-2 py-0.5 rounded border border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-300 text-[11px]">驳回</button>
+                    </div>
+                  ` : `<span>点击检视日志与契约 →</span>`}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // --- 视图 B: 系统基础管理 - 1. 机构与部门管理（参考 Backstage / 企业组织控制台范式） ---
+    function renderSysOrgView() {
+      const totalMembers = state.orgs.reduce((sum, o) => sum + (o.members || 0), 0);
+      const activeDepts = state.orgs.filter(o => o.status === '启用').length;
+      const selectedOrg = (state.selectedEntity && state.selectedEntity.type === 'ORG')
+        ? state.orgs.find(o => o.id === state.selectedEntity.data.id) || state.orgs[0]
+        : state.orgs[0];
+
+      return `
+        <!-- 顶部指标条 -->
+        <div class="px-4 py-3 bg-surface-light dark:bg-surface-dark border-b border-borderline-light dark:border-borderline-dark flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div>
+            <h1 class="text-sm font-semibold text-slate-900 dark:text-white">机构与部门组织架构</h1>
+            <p class="text-[11px] text-slate-400 mt-0.5">管理法人实体、研发中心与敏捷团队树形层级，分配月度 AI Token 算力配额</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono tabular-nums">
+            <span class="px-2 py-1 rounded bg-subtle-light dark:bg-subtle-dark text-slate-600 dark:text-slate-300">组织数: <strong>${state.orgs.length}</strong></span>
+            <span class="px-2 py-1 rounded bg-subtle-light dark:bg-subtle-dark text-slate-600 dark:text-slate-300">启用中: <strong>${activeDepts}</strong></span>
+            <span class="px-2 py-1 rounded bg-subtle-light dark:bg-subtle-dark text-slate-600 dark:text-slate-300">总编制: <strong>${totalMembers}</strong></span>
+            <button onclick="addMockDepartment()" class="h-7 px-3 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-sans text-xs font-medium">+ 新建部门</button>
+          </div>
+        </div>
+
+        <!-- 主体：左侧层级树 + 右侧部门成员与配额明细 -->
+        <div class="flex-1 min-h-0 flex overflow-hidden">
+          <div class="w-64 shrink-0 border-r border-borderline-light dark:border-borderline-dark bg-surface-light/70 dark:bg-surface-dark/70 p-2.5 overflow-y-auto space-y-1">
+            <div class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">组织层级树（点击定位）</div>
+            ${state.orgs.map(org => {
+              const active = selectedOrg && selectedOrg.id === org.id;
+              return `
+                <button onclick='inspectEntity("ORG", ${JSON.stringify(org)})' style="padding-left: ${8 + org.level * 14}px"
+                  class="w-full py-1.5 pr-2 rounded-md text-left text-xs flex items-center justify-between gap-1.5 transition-colors ${active
+                    ? 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-200 font-medium'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-subtle-light dark:hover:bg-subtle-dark'}">
+                  <span class="truncate">${org.name}</span>
+                  <span class="font-mono text-[10px] text-slate-400 shrink-0">${org.members}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex-1 min-w-0 overflow-y-auto p-4 space-y-3">
+            <div class="p-3.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs text-indigo-600 dark:text-indigo-400 font-semibold">${selectedOrg.code}</span>
+                  <h2 class="text-sm font-semibold text-slate-900 dark:text-white">${selectedOrg.name}</h2>
+                  <span class="px-1.5 py-0.5 rounded bg-subtle-light dark:bg-subtle-dark text-[11px]">${selectedOrg.type}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">负责人：<strong>${selectedOrg.leader}</strong> · 月度算力配额：<strong class="font-mono text-indigo-600 dark:text-indigo-400">${selectedOrg.quota}</strong> · 右侧面板可直接调整配额</p>
+              </div>
+              <button onclick="switchView('sys-users'); setOrgFilter('${selectedOrg.id}');"
+                class="h-7 px-2.5 rounded-md border border-borderline-light dark:border-borderline-dark hover:bg-subtle-light dark:hover:bg-subtle-dark text-xs font-medium">
+                查看该部门成员 →
+              </button>
+            </div>
+
+            <div class="rounded-xl bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark overflow-hidden">
+              <div class="px-3.5 py-2 border-b border-borderline-light dark:border-borderline-dark text-xs font-semibold text-slate-700 dark:text-slate-200">全部组织机构一览（点击行联动右侧操作面板）</div>
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-borderline-light dark:border-borderline-dark bg-subtle-light/60 dark:bg-subtle-dark/60 text-[11px] text-slate-500">
+                    <th class="py-2 px-3 font-semibold">机构/部门</th>
+                    <th class="py-2 px-3 font-semibold">编码</th>
+                    <th class="py-2 px-3 font-semibold">负责人</th>
+                    <th class="py-2 px-3 font-semibold text-right">编制</th>
+                    <th class="py-2 px-3 font-semibold text-right">Token 配额</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-borderline-light dark:divide-borderline-dark">
+                  ${state.orgs.map(org => {
+                    const isRowSel = selectedOrg && selectedOrg.id === org.id;
+                    return `
+                      <tr onclick='inspectEntity("ORG", ${JSON.stringify(org)})'
+                        class="cursor-pointer transition-colors ${isRowSel ? 'bg-indigo-50/70 dark:bg-indigo-950/50' : 'hover:bg-subtle-light/60 dark:hover:bg-subtle-dark/50'}">
+                        <td class="py-2 px-3 font-medium text-slate-900 dark:text-white">${org.name}</td>
+                        <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${org.code}</td>
+                        <td class="py-2 px-3 text-slate-700 dark:text-slate-200">${org.leader}</td>
+                        <td class="py-2 px-3 text-right font-mono tabular-nums">${org.members}</td>
+                        <td class="py-2 px-3 text-right font-mono tabular-nums text-indigo-600 dark:text-indigo-400">${org.quota}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 视图 C: 系统基础管理 - 2. 用户与账号管理（左树右表 + 右侧直接改角色/启停） ---
+    function renderSysUsersView() {
+      const filteredUsers = state.users.filter(u => {
+        const matchOrg = state.selectedOrgFilter === 'ORG-ROOT' || u.orgId === state.selectedOrgFilter ||
+          state.orgs.some(o => o.id === u.orgId && o.parentId === state.selectedOrgFilter);
+        const q = state.userSearchQuery.trim().toLowerCase();
+        const matchQ = !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.roleName.toLowerCase().includes(q);
+        return matchOrg && matchQ;
+      });
+      const activeCount = state.users.filter(u => u.status === 'active').length;
+
+      return `
+        <div class="px-4 py-3 bg-surface-light dark:bg-surface-dark border-b border-borderline-light dark:border-borderline-dark flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div>
+            <h1 class="text-sm font-semibold text-slate-900 dark:text-white">用户与研发账号管理</h1>
+            <p class="text-[11px] text-slate-400 mt-0.5">左侧按部门过滤，点击成员行可在右侧面板直接分配角色或启停账号</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[11px] text-slate-500 tabular-nums">活跃: ${activeCount}/${state.users.length}</span>
+            <input type="text" value="${state.userSearchQuery}" oninput="updateUserSearch(this.value)" placeholder="搜索姓名 / 邮箱 / 角色..."
+              class="h-7 w-48 px-2.5 rounded-md border border-borderline-light dark:border-borderline-dark bg-canvas-light dark:bg-canvas-dark text-xs focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div class="flex-1 min-h-0 flex overflow-hidden">
+          <div class="w-52 shrink-0 border-r border-borderline-light dark:border-borderline-dark bg-surface-light/60 dark:bg-surface-dark/60 p-2.5 overflow-y-auto space-y-1">
+            <div class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">组织部门筛选</div>
+            ${state.orgs.map(org => {
+              const active = state.selectedOrgFilter === org.id;
+              return `
+                <button onclick="setOrgFilter('${org.id}')" style="padding-left: ${8 + org.level * 12}px"
+                  class="w-full py-1.5 pr-2 rounded-md text-left text-xs truncate transition-colors ${active
+                    ? 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-200 font-medium'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-subtle-light dark:hover:bg-subtle-dark'}">
+                  ${org.name}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex-1 min-w-0 overflow-auto p-4">
+            <div class="rounded-xl bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark overflow-hidden">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-borderline-light dark:border-borderline-dark bg-subtle-light/60 dark:bg-subtle-dark/60 text-[11px] text-slate-500">
+                    <th class="py-2.5 px-3 font-semibold">成员姓名 / 邮箱</th>
+                    <th class="py-2.5 px-3 font-semibold">所属组织</th>
+                    <th class="py-2.5 px-3 font-semibold">主角色</th>
+                    <th class="py-2.5 px-3 font-semibold text-center">MFA</th>
+                    <th class="py-2.5 px-3 font-semibold">最近活跃</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">账号状态</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-borderline-light dark:divide-borderline-dark">
+                  ${filteredUsers.map(u => {
+                    const selected = state.selectedEntity && state.selectedEntity.data.id === u.id;
+                    return `
+                      <tr onclick='inspectEntity("USER", ${JSON.stringify(u)})'
+                        class="cursor-pointer transition-colors ${selected ? 'bg-indigo-50/80 dark:bg-indigo-950/50' : 'hover:bg-subtle-light/60 dark:hover:bg-subtle-dark/50'}">
+                        <td class="py-2.5 px-3">
+                          <div class="font-medium text-slate-900 dark:text-white">${u.name}</div>
+                          <div class="font-mono text-[11px] text-slate-400">${u.email}</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${u.orgName}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 text-[11px] font-medium">${u.roleName}</span></td>
+                        <td class="py-2.5 px-3 text-center font-mono text-[11px] ${u.mfa ? 'text-emerald-600' : 'text-amber-500'}">${u.mfa ? '已绑定' : '未绑定'}</td>
+                        <td class="py-2.5 px-3 text-slate-400 font-mono text-[11px]">${u.lastLogin}</td>
+                        <td class="py-2.5 px-3 text-right" onclick="event.stopPropagation()">
+                          <button onclick="toggleUserStatus('${u.id}')"
+                            class="px-2 py-0.5 rounded text-[11px] font-medium border transition-colors ${u.status === 'active'
+                              ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                              : 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'}">
+                            ${u.status === 'active' ? '正常 · 冻结' : '已冻结 · 启用'}
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 视图 D: 系统基础管理 - 3. 角色与 RBAC 权限矩阵 ---
+    function renderSysRolesView() {
+      const currentRole = state.roles.find(r => r.id === state.selectedRoleId) || state.roles[0];
+      return `
+        <div class="px-4 py-3 bg-surface-light dark:bg-surface-dark border-b border-borderline-light dark:border-borderline-dark flex items-center justify-between gap-3 shrink-0">
+          <div>
+            <h1 class="text-sm font-semibold text-slate-900 dark:text-white">角色定义与 RBAC 权限位矩阵</h1>
+            <p class="text-[11px] text-slate-400 mt-0.5">左侧选择角色，中部勾选权限位，右侧检查器同步展示生效策略与关联成员</p>
+          </div>
+          <span class="px-2 py-1 rounded bg-subtle-light dark:bg-subtle-dark font-mono text-[11px] text-slate-500">当前角色: ${currentRole.code}</span>
+        </div>
+        <div class="flex-1 min-h-0 flex overflow-hidden">
+          <div class="w-64 shrink-0 border-r border-borderline-light dark:border-borderline-dark bg-surface-light/60 dark:bg-surface-dark/60 p-3 overflow-y-auto space-y-2">
+            ${state.roles.map(role => {
+              const active = role.id === currentRole.id;
+              return `
+                <div onclick="selectRole('${role.id}')"
+                  class="p-2.5 rounded-lg border cursor-pointer transition-all ${active
+                    ? 'bg-indigo-50/90 dark:bg-indigo-950/70 border-indigo-400 dark:border-indigo-700'
+                    : 'bg-surface-light dark:bg-surface-dark border-borderline-light dark:border-borderline-dark hover:border-slate-300'}">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold text-xs text-slate-900 dark:text-white">${role.name}</span>
+                    <span class="font-mono text-[10px] text-slate-400 tabular-nums">${role.userCount} 人</span>
+                  </div>
+                  <div class="font-mono text-[10px] text-indigo-600 dark:text-indigo-400 mt-0.5">${role.code}</div>
+                  <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${role.desc}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex-1 min-w-0 overflow-y-auto p-4 space-y-3">
+            <div class="p-3 rounded-lg bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark flex items-center justify-between">
+              <div>
+                <div class="font-semibold text-xs text-slate-900 dark:text-white">${currentRole.name} (${currentRole.code})</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${currentRole.desc}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded font-mono text-[11px] bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">已授权 ${currentRole.perms.length}/${permissionCatalog.length} 项</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${permissionCatalog.map(p => {
+                const checked = currentRole.perms.includes(p.key);
+                return `
+                  <label onclick="toggleRolePerm('${currentRole.id}', '${p.key}')"
+                    class="p-3 rounded-lg border cursor-pointer flex items-start gap-2.5 transition-colors ${checked
+                      ? 'bg-indigo-50/50 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-800'
+                      : 'bg-surface-light dark:bg-surface-dark border-borderline-light dark:border-borderline-dark hover:bg-subtle-light/50'}">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.preventDefault()" class="mt-0.5 rounded text-indigo-600" />
+                    <div class="min-w-0">
+                      <div class="font-medium text-xs text-slate-900 dark:text-white">${p.label}</div>
+                      <div class="font-mono text-[10px] text-indigo-600 dark:text-indigo-400 mt-0.5">${p.key}</div>
+                      <p class="text-[11px] text-slate-500 mt-1">${p.desc}</p>
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 视图 E: 系统基础管理 - 4. 菜单与路由权限 ---
+    function renderSysMenusView() {
+      const visibleMenus = state.menus.filter(m => m.visible).length;
+      return `
+        <div class="px-4 py-3 bg-surface-light dark:bg-surface-dark border-b border-borderline-light dark:border-borderline-dark flex items-center justify-between gap-3 shrink-0">
+          <div>
+            <h1 class="text-sm font-semibold text-slate-900 dark:text-white">前端菜单路由与按钮权限</h1>
+            <p class="text-[11px] text-slate-400 mt-0.5">点击菜单行可在右侧操作面板修改路由路径与绑定权限位，或直接切换导航显隐</p>
+          </div>
+          <span class="px-2 py-1 rounded bg-subtle-light dark:bg-subtle-dark font-mono text-[11px] text-slate-500 tabular-nums">已显示: ${visibleMenus}/${state.menus.length}</span>
+        </div>
+        <div class="flex-1 min-h-0 overflow-auto p-4">
+          <div class="rounded-xl bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark overflow-hidden">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-borderline-light dark:border-borderline-dark bg-subtle-light/60 dark:bg-subtle-dark/60 text-[11px] text-slate-500">
+                  <th class="py-2.5 px-3 font-semibold">所属模块</th>
+                  <th class="py-2.5 px-3 font-semibold">菜单 / 动作名称</th>
+                  <th class="py-2.5 px-3 font-semibold">路由路径 / 动作码</th>
+                  <th class="py-2.5 px-3 font-semibold">绑定权限位</th>
+                  <th class="py-2.5 px-3 font-semibold">类型</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">导航显隐</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-borderline-light dark:divide-borderline-dark">
+                ${state.menus.map(m => {
+                  const selected = state.selectedEntity && state.selectedEntity.data.id === m.id;
+                  return `
+                    <tr onclick='inspectEntity("MENU", ${JSON.stringify(m)})'
+                      class="cursor-pointer transition-colors ${selected ? 'bg-indigo-50/80 dark:bg-indigo-950/50' : 'hover:bg-subtle-light/60 dark:hover:bg-subtle-dark/50'}">
+                      <td class="py-2.5 px-3 text-slate-500">${m.module}</td>
+                      <td class="py-2.5 px-3 font-medium text-slate-900 dark:text-white">${m.name}</td>
+                      <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600 dark:text-slate-300">${m.path}</td>
+                      <td class="py-2.5 px-3"><code class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 font-mono text-[10px]">${m.permCode}</code></td>
+                      <td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-subtle-light dark:bg-subtle-dark text-[11px]">${m.type}</span></td>
+                      <td class="py-2.5 px-3 text-right" onclick="event.stopPropagation()">
+                        <button onclick="toggleMenuVisible('${m.id}')"
+                          class="px-2 py-0.5 rounded text-[11px] font-medium border ${m.visible
+                            ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'}">
+                          ${m.visible ? '已显示' : '已隐藏'}
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 视图 F: 其余 6 个研发业务模块通用高密度卡片视图 ---
+    function renderDomainModuleView(viewId) {
+      const catalog = {
+        'blueprints': {
+          title: '多模式研发蓝图编排库',
+          desc: '标准化定义从需求解析、领域建模、代码生成到门禁发布的确定性 AI 研发流水线模板',
+          items: [
+            { id: 'BP-FIN-DDD-v4', name: '金融核心 DDD 严格交付蓝图', model: 'gemini-2.5-pro + claude-3-7', gate: '强制人工 Diff 签批', sla: '99.4% 成功率' },
+            { id: 'BP-API-GATEWAY-v2', name: '高并发微服务网关治理蓝图', model: 'gemini-2.5-pro', gate: '自动化压测门禁', sla: '99.8% 成功率' },
+            { id: 'BP-SQL-MIGRATE-v3', name: 'Zero-Downtime 在线 DDL 变更蓝图', model: 'gemini-2.5-pro', gate: 'DBA + 架构双签批', sla: '100% 零锁表' }
+          ]
+        },
+        'master-data': {
+          title: '主数据与领域聚合根模型 (MDM)',
+          desc: '统一维护企业级业务实体字典、字段精度约束与幂等主键契约，供 AI 生成时强制引用',
+          items: [
+            { id: 'MDM-SETTLEMENT-01', name: 'SettlementOrder · 清结算指令聚合根', model: '精度: DECIMAL(18,2)', gate: '幂等键: biz_seq_no', sla: '已引用 42 次' },
+            { id: 'MDM-LEDGER-02', name: 'LedgerEntry · 复式记账分录实体', model: '舍入: HALF_EVEN', gate: '不可变追加写', sla: '已引用 31 次' },
+            { id: 'MDM-TENANT-03', name: 'OrgQuotaPolicy · 组织算力配额模型', model: '隔离级别: TENANT_ID', gate: '强校验组织树', sla: '已引用 19 次' }
+          ]
+        },
+        'tech-assets': {
+          title: '企业技术资产与编码护栏库',
+          desc: '沉淀内部中间件 SDK 规范、安全合规检查规则与标准单测模板',
+          items: [
+            { id: 'ASSET-JAVA21-FIN', name: 'Java 21 金融资金安全编码规范包', model: 'Rules: 48 条静态约束', gate: '强制注入生成上下文', sla: 'v2026.4' },
+            { id: 'ASSET-IDEMPOTENT', name: '分布式幂等与防重放注解套件', model: 'SDK: nexus-idempotent-starter', gate: '自动生成切面单测', sla: 'v3.2.1' }
+          ]
+        },
+        'connectors': {
+          title: 'Git & Jenkins 研发工具链连接器',
+          desc: '打通代码仓库 Merge Request 自动提交、Jenkins 构建触发与金丝雀发布状态回传',
+          items: [
+            { id: 'CONN-GITLAB-01', name: 'GitLab Enterprise 生产代码托管', model: 'https://git.nexus-ai.internal', gate: '心跳延迟: 18ms', sla: '在线健康' },
+            { id: 'CONN-JENKINS-01', name: 'Jenkins CI/CD 金融构建集群', model: 'https://ci.nexus-ai.internal', gate: '空闲执行器: 14/20', sla: '在线健康' }
+          ]
+        },
+        'evals': {
+          title: '提示词工程与模型评测基准 (Evals)',
+          desc: '持续评估不同基座模型在内部领域代码生成、SQL 优化与单测通过率上的表现',
+          items: [
+            { id: 'EVAL-FIN-BENCH', name: '金融核心账务代码生成黄金评测集 (200 题)', model: 'Pass@1: 98.4%', gate: '平均耗时: 6.1s', sla: '基线通过' },
+            { id: 'EVAL-DDL-SAFE', name: '高并发大表 DDL 风险识别评测集', model: 'Recall: 100%', gate: '零漏报达标', sla: '基线通过' }
+          ]
+        },
+        'audit-logs': {
+          title: '生命周期门禁签批审计台账',
+          desc: '不可篡改记录每一次 AI 产出物的人工签批人、时间、Diff 摘要与关联发布流水号',
+          items: [
+            { id: 'AUD-2026-891', name: 'PLAN-2026-088 · 跨境汇率锁汇服务上线签批', model: '签批人: 林默 (ROLE-ARCH)', gate: 'Diff +112 / -18', sla: '已归档' },
+            { id: 'AUD-2026-890', name: 'RBAC-CHG-042 · 授予苏瑾连接器轮换权限', model: '操作人: 系统初始化', gate: '安全合规校验通过', sla: '已归档' }
+          ]
+        },
+        'cost-billing': {
+          title: 'Token 算力消耗与部门配额账单',
+          desc: '按一级部门与研发蓝图维度实时统计模型调用成本与配额水位',
+          items: [
+            { id: 'BILL-FIN-CORE', name: '金融核心与清结算研发中心 · 本月消耗', model: '14.2M / 22.0M Tokens', gate: '配额水位: 64.5%', sla: '$218.40' },
+            { id: 'BILL-AI-INFRA', name: 'AI 平台基础设施部 · 本月消耗', model: '12.6M / 18.0M Tokens', gate: '配额水位: 70.0%', sla: '$193.60' }
+          ]
+        }
+      };
+
+      const data = catalog[viewId] || catalog['blueprints'];
+      return `
+        <div class="px-4 py-3 bg-surface-light dark:bg-surface-dark border-b border-borderline-light dark:border-borderline-dark shrink-0">
+          <h1 class="text-sm font-semibold text-slate-900 dark:text-white">${data.title}</h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">${data.desc}</p>
+        </div>
+        <div class="flex-1 min-h-0 overflow-y-auto p-4 grid grid-cols-1 md:grid-cols-2 gap-3 content-start">
+          ${data.items.map(item => `
+            <div onclick='inspectEntity("ASSET", ${JSON.stringify(item)})'
+              class="p-3.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-borderline-light dark:border-borderline-dark hover:border-indigo-400 dark:hover:border-indigo-600 cursor-pointer transition-all space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold">${item.id}</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[10px] font-medium">${item.sla}</span>
+              </div>
+              <div class="font-semibold text-xs text-slate-900 dark:text-white">${item.name}</div>
+              <div class="pt-2 border-t border-borderline-light dark:border-borderline-dark flex items-center justify-between text-[11px] font-mono text-slate-500">
+                <span>${item.model}</span>
+                <span>${item.gate}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ==================== 4. 右侧上下文检查器联动 ====================
+    function selectNode(nodeId) {
+      state.selectedNodeId = nodeId;
+      state.selectedEntity = null;
+      if (state.activeView === 'execution-plan') renderMainWorkspace();
+
+      const node = state.nodes.find(n => n.id === nodeId);
+      if (!node) return;
+      document.getElementById('inspector-type-badge').textContent = `STEP ${node.step}`;
+      document.getElementById('inspector-title').textContent = node.name;
+      document.getElementById('inspector-subtitle').textContent = `${node.agent} · ${node.model}`;
+      renderInspectorBody();
+    }
+
+    function inspectEntity(type, data) {
+      state.selectedEntity = { type, data };
+      renderMainWorkspace();
+      document.getElementById('inspector-type-badge').textContent = type;
+      document.getElementById('inspector-title').textContent = data.name || data.id;
+      document.getElementById('inspector-subtitle').textContent = `${data.id} · 业务操作台`;
+      renderInspectorBody();
+    }
+
+    function renderInspectorBody() {
+      const body = document.getElementById('inspector-body');
+
+      // 1. 实体操作台（部门配额与负责人调整 / 用户角色绑定与启停 / 菜单路由与权限位配置 / 资产应用）
+      if (state.selectedEntity) {
+        const { type, data } = state.selectedEntity;
+
+        if (type === 'ORG') {
+          const org = state.orgs.find(o => o.id === data.id) || data;
+          body.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-subtle-light/60 dark:bg-subtle-dark/60 border border-borderline-light dark:border-borderline-dark space-y-3">
+              <div class="font-semibold text-slate-900 dark:text-white">部门配额与负责人配置</div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">部门负责人</label>
+                <input id="ins-org-leader" value="${org.leader}" class="w-full h-8 px-2.5 rounded-md border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">月度 Token 配额池</label>
+                <input id="ins-org-quota" value="${org.quota}" class="w-full h-8 px-2.5 rounded-md border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark font-mono text-xs" />
+              </div>
+              <button onclick="saveOrgConfig('${org.id}')" class="w-full h-8 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">保存部门配置</button>
+              <div class="pt-2 border-t border-borderline-light/70 dark:border-borderline-dark/70 flex justify-between text-[11px] text-slate-500">
+                <span>机构类型: <strong>${org.type}</strong></span>
+                <span>编制人数: <strong class="font-mono">${org.members} 人</strong></span>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (type === 'USER') {
+          const u = state.users.find(x => x.id === data.id) || data;
+          body.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-subtle-light/60 dark:bg-subtle-dark/60 border border-borderline-light dark:border-borderline-dark space-y-3">
+              <div class="font-semibold text-slate-900 dark:text-white">成员角色与账号状态治理</div>
+              <div class="text-[11px] text-slate-500 space-y-1">
+                <div>账号邮箱：<span class="font-mono text-slate-700 dark:text-slate-200">${u.email}</span></div>
+                <div>归属部门：<strong class="text-slate-700 dark:text-slate-200">${u.orgName}</strong></div>
+                <div>双因子 MFA：${u.mfa ? '<strong class="text-emerald-600">已绑定</strong>' : '<strong class="text-amber-500">未绑定</strong>'}</div>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">分配角色权限</label>
+                <select id="ins-user-role" onchange="assignUserRole('${u.id}', this.value)"
+                  class="w-full h-8 px-2 rounded-md border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark text-xs">
+                  ${state.roles.map(r => `<option value="${r.id}" ${u.roleId === r.id ? 'selected' : ''}>${r.name} (${r.code})</option>`).join('')}
+                </select>
+              </div>
+              <button onclick="toggleUserStatus('${u.id}')" class="w-full h-8 rounded-md border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark hover:bg-subtle-light dark:hover:bg-subtle-dark text-xs font-medium">
+                ${u.status === 'active' ? '冻结该研发账号' : '启用该研发账号'}
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        if (type === 'MENU') {
+          const m = state.menus.find(x => x.id === data.id) || data;
+          body.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-subtle-light/60 dark:bg-subtle-dark/60 border border-borderline-light dark:border-borderline-dark space-y-3">
+              <div class="font-semibold text-slate-900 dark:text-white">菜单路由与访问控制配置</div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">路由路径 / 动作标识</label>
+                <input id="ins-menu-path" value="${m.path}" class="w-full h-8 px-2.5 rounded-md border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark font-mono text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-500 mb-1">所需权限位</label>
+                <select id="ins-menu-perm" class="w-full h-8 px-2 rounded-md border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark text-xs font-mono">
+                  ${permissionCatalog.map(p => `<option value="${p.key}" ${m.permCode === p.key ? 'selected' : ''}>${p.key} · ${p.label}</option>`).join('')}
+                </select>
+              </div>
+              <button onclick="saveMenuConfig('${m.id}')" class="w-full h-8 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">保存菜单配置</button>
+            </div>
+          `;
+          return;
+        }
+
+        body.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-subtle-light/60 dark:bg-subtle-dark/60 border border-borderline-light dark:border-borderline-dark space-y-2.5">
+            <div class="font-semibold text-slate-900 dark:text-white">${data.name || data.id}</div>
+            <div class="text-[11px] text-slate-500 space-y-1.5">
+              <div>规格说明：<strong class="text-slate-700 dark:text-slate-200">${data.model || '-'}</strong></div>
+              <div>护栏/策略：<strong class="text-slate-700 dark:text-slate-200">${data.gate || '-'}</strong></div>
+              <div>当前状态：<strong class="text-emerald-600">${data.sla || '-'}</strong></div>
+            </div>
+            <button onclick="switchView('execution-plan')" class="w-full mt-1 h-8 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">应用到当前执行计划</button>
+          </div>
+        `;
+        return;
+      }
+
+      // 2. 执行计划节点操作台（门禁签批 / 补充执行指令 / 单步重跑 / 阶段摘要）
+      const node = state.nodes.find(n => n.id === state.selectedNodeId) || state.nodes[3];
+      body.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-subtle-light/60 dark:bg-subtle-dark/60 border border-borderline-light dark:border-borderline-dark space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">执行代理</span><span class="font-mono font-medium text-slate-800 dark:text-slate-100">${node.agent}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">选用模型</span><span class="font-mono text-indigo-600 dark:text-indigo-400">${node.model}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">耗时 / 算力</span><span class="font-mono tabular-nums text-slate-700 dark:text-slate-200">${node.duration} · ${node.tokens} tok</span></div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark space-y-1.5">
+          <div class="font-semibold text-slate-900 dark:text-white">阶段执行结论</div>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${node.summary}</p>
+        </div>
+
+        ${node.status === 'approval' ? `
+          <div class="p-3.5 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/30 space-y-2.5">
+            <div class="font-semibold text-amber-800 dark:text-amber-300">人工门禁签批</div>
+            <p class="text-[11px] text-amber-700/90 dark:text-amber-300/80">确认资金幂等与舍入策略无误后放行进入下游流水线。</p>
+            <div class="flex gap-2">
+              <button onclick="approveGate('${node.id}')" class="flex-1 h-8 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">批准放行</button>
+              <button onclick="rejectGate('${node.id}')" class="h-8 px-3 rounded-md border border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-300 hover:bg-rose-50 text-xs font-medium">驳回</button>
+            </div>
+          </div>
+        ` : `
+          <button onclick="rerunSingleNode('${node.id}')" class="w-full h-8 rounded-md border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark hover:bg-subtle-light dark:hover:bg-subtle-dark text-xs font-medium">
+            重新执行当前阶段 (STEP ${node.step})
+          </button>
+        `}
+
+        <div class="p-3.5 rounded-xl border border-borderline-light dark:border-borderline-dark bg-surface-light dark:bg-surface-dark space-y-2">
+          <div class="font-semibold text-slate-900 dark:text-white">补充执行指令 / 审批备注</div>
+          <div class="flex gap-1.5">
+            <input id="ins-node-note" placeholder="输入补充约束或审批意见..."
+              class="flex-1 h-8 px-2.5 rounded-md border border-borderline-light dark:border-borderline-dark bg-canvas-light dark:bg-canvas-dark text-xs focus:outline-none focus:border-indigo-500" />
+            <button onclick="appendNodeInstruction('${node.id}')" class="h-8 px-3 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium shrink-0">提交</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 5. 业务交互动作（审批、重跑、组织/角色/用户操作） ====================
+    function approveGate(nodeId) {
+      const gate = state.nodes.find(n => n.id === nodeId);
+      if (!gate) return;
+      gate.status = 'succeeded';
+      gate.duration = '已签批';
+      gate.logs.push(`[${new Date().toTimeString().slice(0, 8)}] 架构师 林默 (ROLE-ARCH) 批准放行。`);
+
+      const planNav = navModules[0].items[0];
+      planNav.badgeText = '运行中';
+      planNav.badgeType = 'success';
+      planNav.hasAlertDot = false;
+      document.getElementById('top-active-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      document.getElementById('top-active-text').textContent = '门禁已放行 · 推进中';
+
+      showToast('门禁已签批放行，正在自动推进 GitOps 与 Jenkins 构建...', 'success');
+      renderSidebar();
+      selectNode(nodeId);
+
+      // 模拟推进 Step 05 和 Step 06
+      setTimeout(() => {
+        const s5 = state.nodes.find(n => n.id === 'step-05');
+        s5.status = 'succeeded';
+        s5.duration = '2.9s';
+        s5.tokens = '820';
+        s5.logs = ['[GIT] 已创建分支 feat/ai-req-2094 并推送 MR !418'];
+        const s6 = state.nodes.find(n => n.id === 'step-06');
+        s6.status = 'running';
+        s6.duration = '构建中...';
+        renderMainWorkspace();
+      }, 900);
+
+      setTimeout(() => {
+        const s6 = state.nodes.find(n => n.id === 'step-06');
+        s6.status = 'succeeded';
+        s6.duration = '14.1s';
+        s6.tokens = '1,140';
+        s6.logs = ['[JENKINS] Build #904 SUCCESS · 5% 金丝雀灰度已就绪'];
+        planNav.badgeText = '已完成';
+        document.getElementById('top-active-text').textContent = '全链路执行完成';
+        renderSidebar();
+        renderMainWorkspace();
+        showToast('全链路 6 个阶段已全部执行成功！', 'success');
+      }, 2200);
+    }
+
+    function rejectGate(nodeId) {
+      const gate = state.nodes.find(n => n.id === nodeId);
+      if (!gate) return;
+      gate.status = 'failed';
+      gate.duration = '已驳回';
+      gate.logs.push(`[${new Date().toTimeString().slice(0, 8)}] 门禁已驳回，等待重新调整生成策略。`);
+      renderMainWorkspace();
+      selectNode(nodeId);
+      showToast('已驳回 STEP 04 门禁变更', 'warning');
+    }
+
+    function rerunFullPipeline() {
+      state.nodes.forEach((n, idx) => {
+        if (idx < 3) { n.status = 'succeeded'; }
+        else if (idx === 3) { n.status = 'approval'; n.duration = '等待签批'; }
+        else { n.status = 'queued'; n.duration = '--'; n.tokens = '0'; }
+      });
+      const planNav = navModules[0].items[0];
+      planNav.badgeText = '待审批';
+      planNav.badgeType = 'warning';
+      planNav.hasAlertDot = true;
+      document.getElementById('top-active-dot').className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-status-pulse';
+      document.getElementById('top-active-text').textContent = '1 项待签批门禁';
+      renderSidebar();
+      selectNode('step-04');
+      showToast('已重置并重新执行至人工门禁检查点', 'info');
+    }
+
+    function addMockDepartment() {
+      const newId = 'ORG-NEW-' + (state.orgs.length + 1);
+      const dept = {
+        id: newId, parentId: 'ORG-AI', level: 2,
+        name: '智能体评测与安全攻防组', code: 'AI-REDTEAM-' + state.orgs.length,
+        type: '敏捷团队', leader: '苏瑾', members: 11, quota: '6M / 月', status: '启用'
+      };
+      state.orgs.push(dept);
+      navModules[4].items[0].badgeText = `${state.orgs.length} 组织`;
+      renderSidebar();
+      inspectEntity('ORG', dept);
+      showToast(`已新增子部门：${dept.name}`, 'success');
+    }
+
+    function setOrgFilter(orgId) {
+      state.selectedOrgFilter = orgId;
+      renderMainWorkspace();
+    }
+
+    function updateUserSearch(val) {
+      state.userSearchQuery = val;
+      renderMainWorkspace();
+    }
+
+    function toggleUserStatus(userId) {
+      const user = state.users.find(u => u.id === userId);
+      if (!user) return;
+      if (user.id === 'USR-001') {
+        showToast('安全保护：不可冻结当前登录的首席系统架构师账号', 'warning');
+        return;
+      }
+      user.status = user.status === 'active' ? 'frozen' : 'active';
+      inspectEntity('USER', user);
+      showToast(`已${user.status === 'active' ? '启用' : '冻结'}账号：${user.name}`, 'info');
+    }
+
+    function selectRole(roleId) {
+      state.selectedRoleId = roleId;
+      const role = state.roles.find(r => r.id === roleId);
+      inspectEntity('ROLE', role);
+    }
+
+    function toggleRolePerm(roleId, permKey) {
+      const role = state.roles.find(r => r.id === roleId);
+      if (!role) return;
+      if (role.id === 'ROLE-ADMIN' && permKey === 'iam:manage') {
+        showToast('防锁死保护：超级管理员必须保留 iam:manage 权限', 'warning');
+        return;
+      }
+      const idx = role.perms.indexOf(permKey);
+      if (idx >= 0) role.perms.splice(idx, 1);
+      else role.perms.push(permKey);
+      inspectEntity('ROLE', role);
+      showToast(`已更新角色 [${role.name}] 权限位`, 'success');
+    }
+
+    function toggleMenuVisible(menuId) {
+      const m = state.menus.find(x => x.id === menuId);
+      if (!m) return;
+      m.visible = !m.visible;
+      inspectEntity('MENU', m);
+      showToast(`菜单 [${m.name}] 已切换为${m.visible ? '显示' : '隐藏'}`, 'info');
+    }
+
+    // 右侧检查器真实业务保存操作
+    function saveOrgConfig(orgId) {
+      const org = state.orgs.find(o => o.id === orgId);
+      const quotaVal = document.getElementById('ins-org-quota')?.value?.trim();
+      const leaderVal = document.getElementById('ins-org-leader')?.value?.trim();
+      if (!org) return;
+      if (leaderVal) org.leader = leaderVal;
+      if (quotaVal) org.quota = quotaVal;
+      inspectEntity('ORG', org);
+      showToast(`已保存 [${org.name}] 负责人与算力配额配置`, 'success');
+    }
+
+    function rerunSingleNode(nodeId) {
+      const node = state.nodes.find(n => n.id === nodeId);
+      if (!node) return;
+      node.status = 'running';
+      node.duration = '执行中...';
+      renderMainWorkspace();
+      selectNode(nodeId);
+      showToast(`正在重新执行 STEP ${node.step} · ${node.name}`, 'info');
+      setTimeout(() => {
+        node.status = 'succeeded';
+        node.duration = '5.1s';
+        node.summary = `${node.summary}（已完成单步复核重跑）`;
+        renderMainWorkspace();
+        selectNode(nodeId);
+        showToast(`STEP ${node.step} 重新执行完成`, 'success');
+      }, 1000);
+    }
+
+    function assignUserRole(userId, roleId) {
+      const user = state.users.find(u => u.id === userId);
+      const role = state.roles.find(r => r.id === roleId);
+      if (!user || !role) return;
+      user.roleId = role.id;
+      user.roleName = role.name;
+      inspectEntity('USER', user);
+      showToast(`已将 [${user.name}] 角色更新为 ${role.name}`, 'success');
+    }
+
+    function saveMenuConfig(menuId) {
+      const m = state.menus.find(x => x.id === menuId);
+      const pathVal = document.getElementById('ins-menu-path')?.value?.trim();
+      const permVal = document.getElementById('ins-menu-perm')?.value;
+      if (!m || !pathVal) return;
+      m.path = pathVal;
+      if (permVal) m.permCode = permVal;
+      inspectEntity('MENU', m);
+      showToast(`已保存菜单 [${m.name}] 路由与权限位配置`, 'success');
+    }
+
+    function appendNodeInstruction(nodeId) {
+      const node = state.nodes.find(n => n.id === nodeId);
+      const input = document.getElementById('ins-node-note');
+      const text = input?.value?.trim();
+      if (!node || !text) return;
+      node.logs.push(`[${new Date().toTimeString().slice(0, 8)}] [用户指令] ${text}`);
+      input.value = '';
+      renderInspectorBody();
+      showToast(`已向 ${node.step} 追加人工指令`, 'info');
+    }
+
+    function toggleTopPopover(id) {
+      const el = document.getElementById(id);
+      const isHidden = el.classList.contains('hidden');
+      closeAllPopovers();
+      if (isHidden) {
+        el.classList.remove('hidden');
+        if (id === 'notif-popover') renderNotifications();
+      }
+    }
+
+    function selectEnv(label, color, desc) {
+      document.getElementById('env-label').textContent = label;
+      document.getElementById('env-dot').className = `w-1.5 h-1.5 rounded-full bg-${color}-500`;
+      closeAllPopovers();
+      showToast(`已切换目标集群：${label} (${desc})`, 'info');
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('notif-list');
+      const unreadCount = state.notifications.filter(n => n.unread).length;
+      const badge = document.getElementById('notif-badge');
+      badge.textContent = unreadCount;
+      badge.classList.toggle('hidden', unreadCount === 0);
+      document.getElementById('notif-unread-count').textContent = `${unreadCount} 未读`;
+
+      const filtered = state.notifications.filter(n => state.notifFilter === 'all' || n.type === state.notifFilter);
+      if (!filtered.length) {
+        list.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">当前分类暂无消息通知</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(n => `
+        <div onclick="handleNotificationClick('${n.id}')"
+          class="px-3.5 py-2.5 cursor-pointer hover:bg-subtle-light/70 dark:hover:bg-subtle-dark/70 transition-colors ${n.unread ? 'bg-indigo-50/40 dark:bg-indigo-950/30' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-medium text-xs text-slate-900 dark:text-white flex items-center gap-1.5">
+              ${n.unread ? '<span class="w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0"></span>' : ''}
+              <span>${n.title}</span>
+            </span>
+            <span class="text-[10px] text-slate-400 shrink-0">${n.time}</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${n.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function setNotifFilter(filter) {
+      state.notifFilter = filter;
+      document.querySelectorAll('.notif-tab').forEach(btn => {
+        const active = btn.dataset.notifTab === filter;
+        btn.className = active
+          ? 'notif-tab px-2 py-0.5 rounded bg-surface-light dark:bg-surface-dark text-slate-900 dark:text-white font-medium shadow-2xs'
+          : 'notif-tab px-2 py-0.5 rounded text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+      });
+      renderNotifications();
+    }
+
+    function handleNotificationClick(id) {
+      const n = state.notifications.find(x => x.id === id);
+      if (!n) return;
+      n.unread = false;
+      closeAllPopovers();
+      renderNotifications();
+      if (n.targetView) switchView(n.targetView);
+      if (n.targetNode) selectNode(n.targetNode);
+    }
+
+    function markAllNotificationsRead() {
+      state.notifications.forEach(n => n.unread = false);
+      renderNotifications();
+    }
+
+    function clearReadNotifications() {
+      state.notifications = state.notifications.filter(n => n.unread);
+      renderNotifications();
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleInspector() {
+      state.inspectorOpen = !state.inspectorOpen;
+      document.getElementById('right-inspector').classList.toggle('hidden', !state.inspectorOpen);
+      document.getElementById('inspector-resizer').classList.toggle('hidden', !state.inspectorOpen);
+    }
+
+    function toggleInspectorMaximize() {
+      const ins = document.getElementById('right-inspector');
+      state.inspectorMaximized = !state.inspectorMaximized;
+      ins.style.width = state.inspectorMaximized ? '680px' : '400px';
+    }
+
+    function copyInspectorPayload() {
+      const payload = state.selectedEntity ? state.selectedEntity.data : state.nodes.find(n => n.id === state.selectedNodeId);
+      const ta = document.createElement('textarea');
+      ta.value = JSON.stringify(payload, null, 2);
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已复制检查器对象 JSON 载荷到剪贴板', 'success');
+    }
+
+    // 全局命令面板
+    function openCommandPalette() {
+      document.getElementById('command-modal').classList.remove('hidden');
+      const input = document.getElementById('command-input');
+      input.value = '';
+      renderCommandResults();
+      setTimeout(() => input.focus(), 30);
+    }
+
+    function closeCommandPalette() {
+      document.getElementById('command-modal').classList.add('hidden');
+    }
+
+    function renderCommandResults() {
+      const q = document.getElementById('command-input').value.trim().toLowerCase();
+      const allItems = [];
+      navModules.forEach(g => g.items.forEach(i => allItems.push({ group: g.title, label: i.label, action: () => switchView(i.id) })));
+      state.orgs.forEach(o => allItems.push({ group: '组织机构', label: `${o.name} (${o.code})`, action: () => { switchView('sys-org'); inspectEntity('ORG', o); } }));
+      state.users.forEach(u => allItems.push({ group: '研发成员', label: `${u.name} · ${u.roleName}`, action: () => { switchView('sys-users'); inspectEntity('USER', u); } }));
+
+      const filtered = allItems.filter(x => !q || x.label.toLowerCase().includes(q) || x.group.toLowerCase().includes(q)).slice(0, 10);
+      const res = document.getElementById('command-results');
+      res.innerHTML = filtered.map((item, idx) => `
+        <button onclick="executeCommand(${idx})" class="w-full px-3.5 py-2 text-left text-xs hover:bg-subtle-light dark:hover:bg-subtle-dark flex items-center justify-between">
+          <span class="font-medium text-slate-800 dark:text-slate-100">${item.label}</span>
+          <span class="text-[11px] text-slate-400">${item.group}</span>
+        </button>
+      `).join('');
+      window._cmdList = filtered;
+    }
+
+    function executeCommand(idx) {
+      const item = window._cmdList && window._cmdList[idx];
+      closeCommandPalette();
+      if (item) item.action();
+    }
+
+    function openNewPlanModal() { document.getElementById('new-plan-modal').classList.remove('hidden'); }
+    function closeNewPlanModal() { document.getElementById('new-plan-modal').classList.add('hidden'); }
+    function submitNewPlan(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-plan-name').value.trim();
+      closeNewPlanModal();
+      switchView('execution-plan');
+      rerunFullPipeline();
+      showToast(`已创建执行计划：${name}`, 'success');
+    }
+
+    function openLayoutContractModal() { document.getElementById('layout-contract-modal').classList.remove('hidden'); }
+    function closeLayoutContractModal() { document.getElementById('layout-contract-modal').classList.add('hidden'); }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      while (container.children.length >= 3) container.removeChild(container.firstChild);
+      const color = type === 'success' ? 'border-emerald-500/60' : type === 'warning' ? 'border-amber-500/60' : 'border-indigo-500/60';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-lg bg-surface-light dark:bg-surface-dark border ${color} shadow-lg text-xs text-slate-800 dark:text-slate-100 flex items-center gap-2`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${type === 'success' ? 'bg-emerald-500' : type === 'warning' ? 'bg-amber-500' : 'bg-indigo-500'}"></span><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // 检查器拖拽宽度
+    (function initResizer() {
+      const resizer = document.getElementById('inspector-resizer');
+      const inspector = document.getElementById('right-inspector');
+      let dragging = false;
+      resizer.addEventListener('mousedown', () => { dragging = true; resizer.classList.add('active'); });
+      window.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        const newW = Math.min(680, Math.max(300, window.innerWidth - e.clientX));
+        inspector.style.width = newW + 'px';
+      });
+      window.addEventListener('mouseup', () => { dragging = false; resizer.classList.remove('active'); });
+    })();
+
+    // 全局键盘快捷键与外部点击收起弹层
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCommandPalette(); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleSidebarMode(); }
+      if (e.key === 'Escape') { closeCommandPalette(); closeNewPlanModal(); closeLayoutContractModal(); closeAllPopovers(); }
+    });
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.relative')) closeAllPopovers();
+    });
+
+    // 初始化渲染
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderMainWorkspace();
+      selectNode('step-04');
+      renderNotifications();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<script setup lang="ts">
+import { reactive, ref, watch } from 'vue'
+import type { FormInstance, FormRules } from 'element-plus'
+import { create, update } from '../api/organization'
+import type { Kind, Organization, OrganizationInput, DictionaryOption } from '../types/organization'
+import OrganizationSelector from './OrganizationSelector.vue'
+import UserSelector from '../../user/components/UserSelector.vue'
+const props = defineProps<{
+  kind: Kind
+  item?: Organization
+  institutionId?: string
+  parentId?: string
+  dictionaries: DictionaryOption[]
+}>()
+const emit = defineEmits<{ close: []; saved: [item: Organization] }>()
+const formRef = ref<FormInstance>(),
+  busy = ref(false),
+  error = ref('')
+const form = reactive<OrganizationInput>({
+  code: props.item?.code || '',
+  name: props.item?.name || '',
+  institutionId: props.item?.institutionId || props.institutionId || null,
+  parentId: props.item?.parentId || props.parentId || null,
+  typeCode: props.item?.typeCode || (props.kind === 'INSTITUTION' ? 'HEADQUARTERS' : null),
+  shortName: props.item?.shortName || null,
+  managerUserId: props.item?.managerUserId || null,
+  contactName: props.item?.contactName || null,
+  contactPhone: props.item?.contactPhone || null,
+  description: props.item?.description || null,
+  sortOrder: props.item?.sortOrder || 0,
+})
+/** 切换所属机构后清除旧部门上级，防止跨机构提交。 */
+watch(
+  () => form.institutionId,
+  () => {
+    if (!props.item) form.parentId = null
+  },
+)
+const rules: FormRules = {
+  code: [
+    { required: true, message: '请输入编码', trigger: 'blur' },
+    {
+      pattern: /^[A-Za-z0-9_-]{1,64}$/,
+      message: '使用1–64位字母、数字、下划线或连字符',
+      trigger: 'blur',
+    },
+  ],
+  name: [
+    { required: true, message: '请输入名称', trigger: 'blur' },
+    { max: 100, message: '最多100字符', trigger: 'blur' },
+  ],
+  institutionId: [{ required: true, message: '请选择所属机构', trigger: 'change' }],
+  typeCode:
+    props.kind === 'INSTITUTION'
+      ? [{ required: true, message: '请选择机构类型', trigger: 'change' }]
+      : [],
+}
+/** 只有前端规则通过后才提交，服务端仍负责权威校验；失败保留输入。 */
+async function save() {
+  if (busy.value) return
+  const valid = await formRef.value?.validate().catch(() => false)
+  if (!valid) return
+  busy.value = true
+  error.value = ''
+  try {
+    const value = props.item ? await update(props.item, form) : await create(props.kind, form)
+    emit('saved', value)
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : '保存失败'
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+<template>
+  <el-drawer
+    :model-value="true"
+    :title="`${item ? '编辑' : '新建'}${kind === 'INSTITUTION' ? '机构' : '部门'}`"
+    size="min(640px, 100vw)"
+    :close-on-click-modal="false"
+    :close-on-press-escape="!busy"
+    :show-close="!busy"
+    @close="emit('close')"
+    ><el-form
+      ref="formRef"
+      :model="form"
+      :rules="rules"
+      label-position="top"
+      scroll-to-error
+      @submit.prevent="save"
+      ><el-form-item v-if="kind === 'DEPARTMENT'" label="所属机构" prop="institutionId"
+        ><OrganizationSelector
+          v-model="form.institutionId"
+          kind="INSTITUTION"
+          placeholder="请选择所属机构"
+          :disabled="!!item"
+      /></el-form-item>
+      <div class="form-grid">
+        <el-form-item label="编码" prop="code"
+          ><el-input
+            v-model.trim="form.code"
+            :disabled="!!item"
+            maxlength="64"
+            placeholder="例如 TECH_DEPT" /></el-form-item
+        ><el-form-item label="名称" prop="name"
+          ><el-input v-model.trim="form.name" maxlength="100"
+        /></el-form-item>
+      </div>
+      <div class="form-grid">
+        <el-form-item label="类型" prop="typeCode"
+          ><el-select v-model="form.typeCode" :clearable="kind === 'DEPARTMENT'"
+            ><el-option
+              v-for="d in dictionaries.filter(
+                (x) => x.kind === kind && (x.enabled || x.code === item?.typeCode),
+              )"
+              :key="d.code"
+              :label="d.label"
+              :disabled="!d.enabled"
+              :value="d.code" /></el-select></el-form-item
+        ><el-form-item label="排序"
+          ><el-input-number v-model="form.sortOrder" :min="0" :max="999999"
+        /></el-form-item>
+      </div>
+      <el-form-item v-if="!item" label="上级"
+        ><OrganizationSelector
+          v-model="form.parentId"
+          :kind="kind"
+          :institution-id="kind === 'DEPARTMENT' ? form.institutionId || undefined : undefined"
+          :disabled="kind === 'DEPARTMENT' && !form.institutionId" /></el-form-item
+      ><el-form-item v-if="kind === 'INSTITUTION'" label="简称"
+        ><el-input v-model="form.shortName" maxlength="100"
+      /></el-form-item>
+      <div v-if="kind === 'INSTITUTION'" class="form-grid">
+        <el-form-item label="联系人"
+          ><el-input v-model="form.contactName" maxlength="100" /></el-form-item
+        ><el-form-item label="联系电话"
+          ><el-input v-model="form.contactPhone" maxlength="32"
+        /></el-form-item>
+      </div>
+      <el-form-item label="负责人"><UserSelector v-model="form.managerUserId" /></el-form-item
+      ><el-form-item label="描述"
+        ><el-input
+          v-model="form.description"
+          type="textarea"
+          :rows="3"
+          maxlength="500"
+          show-word-limit /></el-form-item
+      ><el-alert v-if="error" :title="error" type="error" :closable="false" show-icon /></el-form
+    ><template #footer
+      ><el-button :disabled="busy" @click="emit('close')">取消</el-button
+      ><el-button type="primary" :loading="busy" @click="save">保存</el-button></template
+    ></el-drawer
+  >
+</template>

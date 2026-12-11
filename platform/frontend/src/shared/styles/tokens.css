@@ -1,0 +1,59 @@
+:root {
+  --ui-font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
+  --ui-text-size: 14px;
+  --ui-text-line: 22px;
+  --ui-caption-size: 12px;
+  --ui-caption-line: 18px;
+  --ui-caption-weight: 500;
+  --ui-section-title-size: 15px;
+  --ui-title-weight: 600;
+  --ui-page-title-size: 32px;
+  --ui-page-title-line: 40px;
+  --ui-page-header-height: 76px;
+  --ui-toolbar-height: 56px;
+  --ui-sheet-radius: 20px;
+  --ui-control-radius: 9px;
+  --ui-compact-height: 28px;
+  --ui-row-height: 48px;
+  --ui-list-max-height: clamp(240px, 50dvh, 640px);
+  --ui-table-cell-gutter: 16px;
+  --ui-table-heading-text: #636366;
+  --ui-page-gutter: 24px;
+  --ui-field-gap: 16px;
+  --ui-label-gap: 6px;
+  --canvas: #f2f2f7;
+  --text: #1c1c1e;
+  --muted: #636366;
+  --border: #dadade;
+  --sidebar: #0f172a;
+  --primary: #0066cc;
+  --placeholder: #94a3b8;
+  --weak-border: #ebebf0;
+  --focus: #0071e3;
+  --el-color-primary: var(--primary);
+  --el-color-danger: #dc2626;
+  --el-border-radius-base: var(--ui-control-radius);
+  --el-text-color-primary: var(--text);
+  --el-text-color-placeholder: var(--placeholder);
+  --workbench-surface: #fff;
+  --workbench-subtle: #eaeaf0;
+  --workbench-selected: #e2effe;
+  --workbench-material: color-mix(in srgb, var(--workbench-surface) 82%, transparent);
+  --workbench-elevation: 0 8px 28px rgb(0 0 0 / 9%);
+  --workbench-gap: 8px;
+  --workbench-section-gap: 16px;
+  --workbench-panel-padding: 20px;
+  --workbench-radius: 16px;
+  --workbench-control-height: 36px;
+  --badge-success-bg: #ecfdf5;
+  --badge-success-text: #047857;
+  --badge-warning-bg: #fffbeb;
+  --badge-warning-text: #92400e;
+  --badge-danger-bg: #fef2f2;
+  --badge-danger-text: #b91c1c;
+  --badge-neutral-bg: #f1f5f9;
+  --badge-neutral-text: #475569;
+}
+

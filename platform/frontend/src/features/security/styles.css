@@ -1,0 +1,29 @@
+.security-page .el-alert {
+  margin-bottom: 16px;
+}
+.security-page .el-pagination {
+  margin-top: 20px;
+}
+.security-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 18px 0;
+}
+.security-toolbar .el-input {
+  width: 240px;
+}
+.credential-form {
+  max-width: 520px;
+  margin-top: 20px;
+}
+.credential-card {
+  margin: 20px 0;
+}
+.one-time-link {
+  overflow-wrap: anywhere;
+  user-select: all;
+  padding: 16px;
+  background: var(--el-fill-color-light);
+}

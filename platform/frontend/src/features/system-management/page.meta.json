@@ -1,0 +1,38 @@
+[
+  {
+    "pageKey": "system-settings",
+    "name": "系统配置",
+    "path": "#system-settings",
+    "actions": [],
+    "component": "pages/SettingsPage.vue",
+    "description": "维护已登记的平台展示配置",
+    "readPermission": "system.settings.read"
+  },
+  {
+    "pageKey": "system-dictionaries",
+    "name": "数据字典",
+    "path": "#system-dictionaries",
+    "actions": [],
+    "component": "pages/DictionaryPage.vue",
+    "description": "维护机构和部门类型",
+    "readPermission": "system.dictionary.read"
+  },
+  {
+    "pageKey": "system-notices",
+    "name": "通知管理",
+    "path": "#system-notices",
+    "actions": [],
+    "component": "pages/NoticeManagementPage.vue",
+    "description": "管理站内通知的草稿、发布和撤回",
+    "readPermission": "system.notice.read"
+  },
+  {
+    "pageKey": "system-files",
+    "name": "文件管理",
+    "path": "#system-files",
+    "actions": [],
+    "component": "pages/FileManagementPage.vue",
+    "description": "查看私有文件元数据和引用状态",
+    "readPermission": "system.file.read"
+  }
+]

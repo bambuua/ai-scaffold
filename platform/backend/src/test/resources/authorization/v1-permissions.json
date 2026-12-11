@@ -1,0 +1,1208 @@
+{
+  "version": 1,
+  "permissions": [
+    {
+      "code": "audit.read",
+      "name": "审计：查看",
+      "module": "audit",
+      "resourceType": "AUDIT",
+      "action": "read",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.oidc.bind",
+      "name": "认证：绑定身份",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "bind",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.oidc.revoke",
+      "name": "认证：撤销",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "revoke",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.password.issue",
+      "name": "认证：发放设置票据",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "issue",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.policy.read",
+      "name": "认证：查看",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "read",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.policy.update",
+      "name": "认证：修改",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "update",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.registration.approve",
+      "name": "认证：审批通过",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "approve",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.registration.read",
+      "name": "认证：查看",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "read",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.registration.reject",
+      "name": "认证：拒绝申请",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "reject",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.session.force",
+      "name": "认证：强退",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "force",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.session.read",
+      "name": "认证：查看",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "read",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "auth.user.read",
+      "name": "认证：查看",
+      "module": "auth",
+      "resourceType": "AUTH",
+      "action": "read",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "department.create",
+      "name": "部门：新增",
+      "module": "department",
+      "resourceType": "DEPARTMENT",
+      "action": "create",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "department.read"
+      ]
+    },
+    {
+      "code": "department.delete",
+      "name": "部门：删除",
+      "module": "department",
+      "resourceType": "DEPARTMENT",
+      "action": "delete",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "department.read"
+      ]
+    },
+    {
+      "code": "department.export",
+      "name": "部门：导出",
+      "module": "department",
+      "resourceType": "DEPARTMENT",
+      "action": "export",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "department.read"
+      ]
+    },
+    {
+      "code": "department.import",
+      "name": "部门：导入",
+      "module": "department",
+      "resourceType": "DEPARTMENT",
+      "action": "import",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "department.read"
+      ]
+    },
+    {
+      "code": "department.move",
+      "name": "部门：调整层级",
+      "module": "department",
+      "resourceType": "DEPARTMENT",
+      "action": "move",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "department.read"
+      ]
+    },
+    {
+      "code": "department.read",
+      "name": "部门：查看",
+      "module": "department",
+      "resourceType": "DEPARTMENT",
+      "action": "read",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": []
+    },
+    {
+      "code": "department.status",
+      "name": "部门：启停/生命周期",
+      "module": "department",
+      "resourceType": "DEPARTMENT",
+      "action": "status",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "department.read"
+      ]
+    },
+    {
+      "code": "department.update",
+      "name": "部门：修改",
+      "module": "department",
+      "resourceType": "DEPARTMENT",
+      "action": "update",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "department.read"
+      ]
+    },
+    {
+      "code": "institution.create",
+      "name": "机构：新增",
+      "module": "institution",
+      "resourceType": "INSTITUTION",
+      "action": "create",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "institution.read"
+      ]
+    },
+    {
+      "code": "institution.delete",
+      "name": "机构：删除",
+      "module": "institution",
+      "resourceType": "INSTITUTION",
+      "action": "delete",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "institution.read"
+      ]
+    },
+    {
+      "code": "institution.export",
+      "name": "机构：导出",
+      "module": "institution",
+      "resourceType": "INSTITUTION",
+      "action": "export",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "institution.read"
+      ]
+    },
+    {
+      "code": "institution.import",
+      "name": "机构：导入",
+      "module": "institution",
+      "resourceType": "INSTITUTION",
+      "action": "import",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "institution.read"
+      ]
+    },
+    {
+      "code": "institution.move",
+      "name": "机构：调整层级",
+      "module": "institution",
+      "resourceType": "INSTITUTION",
+      "action": "move",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "institution.read"
+      ]
+    },
+    {
+      "code": "institution.read",
+      "name": "机构：查看",
+      "module": "institution",
+      "resourceType": "INSTITUTION",
+      "action": "read",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": []
+    },
+    {
+      "code": "institution.status",
+      "name": "机构：启停/生命周期",
+      "module": "institution",
+      "resourceType": "INSTITUTION",
+      "action": "status",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "institution.read"
+      ]
+    },
+    {
+      "code": "institution.update",
+      "name": "机构：修改",
+      "module": "institution",
+      "resourceType": "INSTITUTION",
+      "action": "update",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "institution.read"
+      ]
+    },
+    {
+      "code": "menu.create",
+      "name": "菜单：新增",
+      "module": "menu",
+      "resourceType": "MENU",
+      "action": "create",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": [
+        "menu.read"
+      ]
+    },
+    {
+      "code": "menu.delete",
+      "name": "菜单：删除",
+      "module": "menu",
+      "resourceType": "MENU",
+      "action": "delete",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": [
+        "menu.read"
+      ]
+    },
+    {
+      "code": "menu.move",
+      "name": "菜单：调整层级",
+      "module": "menu",
+      "resourceType": "MENU",
+      "action": "move",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": [
+        "menu.read"
+      ]
+    },
+    {
+      "code": "menu.read",
+      "name": "菜单：查看",
+      "module": "menu",
+      "resourceType": "MENU",
+      "action": "read",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": []
+    },
+    {
+      "code": "menu.status",
+      "name": "菜单：启停/生命周期",
+      "module": "menu",
+      "resourceType": "MENU",
+      "action": "status",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": [
+        "menu.read"
+      ]
+    },
+    {
+      "code": "menu.update",
+      "name": "菜单：修改",
+      "module": "menu",
+      "resourceType": "MENU",
+      "action": "update",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": [
+        "menu.read"
+      ]
+    },
+    {
+      "code": "organization.export",
+      "name": "组织数据：导出",
+      "module": "organization",
+      "resourceType": "ORGANIZATION",
+      "action": "export",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": []
+    },
+    {
+      "code": "organization.import",
+      "name": "组织数据：导入",
+      "module": "organization",
+      "resourceType": "ORGANIZATION",
+      "action": "import",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": []
+    },
+    {
+      "code": "rbac.member.read",
+      "name": "角色权限：查看",
+      "module": "rbac",
+      "resourceType": "RBAC",
+      "action": "read",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "ADMIN_BUILTIN_ONLY",
+      "requires": []
+    },
+    {
+      "code": "rbac.role.create",
+      "name": "角色权限：新增",
+      "module": "rbac",
+      "resourceType": "RBAC",
+      "action": "create",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "BOOTSTRAP_ONLY",
+      "requires": []
+    },
+    {
+      "code": "rbac.role.delete",
+      "name": "角色权限：删除",
+      "module": "rbac",
+      "resourceType": "RBAC",
+      "action": "delete",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "BOOTSTRAP_ONLY",
+      "requires": []
+    },
+    {
+      "code": "rbac.role.permissions",
+      "name": "角色权限：配置权限",
+      "module": "rbac",
+      "resourceType": "RBAC",
+      "action": "permissions",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "BOOTSTRAP_ONLY",
+      "requires": []
+    },
+    {
+      "code": "rbac.role.read",
+      "name": "角色权限：查看",
+      "module": "rbac",
+      "resourceType": "RBAC",
+      "action": "read",
+      "dataMode": "PLATFORM",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": []
+    },
+    {
+      "code": "rbac.role.status",
+      "name": "角色权限：启停/生命周期",
+      "module": "rbac",
+      "resourceType": "RBAC",
+      "action": "status",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "BOOTSTRAP_ONLY",
+      "requires": []
+    },
+    {
+      "code": "rbac.role.update",
+      "name": "角色权限：修改",
+      "module": "rbac",
+      "resourceType": "RBAC",
+      "action": "update",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "BOOTSTRAP_ONLY",
+      "requires": []
+    },
+    {
+      "code": "rbac.user.roles",
+      "name": "角色权限：分配角色",
+      "module": "rbac",
+      "resourceType": "RBAC",
+      "action": "roles",
+      "dataMode": "PLATFORM",
+      "risk": "HIGH",
+      "grantMode": "BOOTSTRAP_ONLY",
+      "requires": []
+    },
+    {
+      "code": "user.create",
+      "name": "用户：新增",
+      "module": "user",
+      "resourceType": "USER",
+      "action": "create",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "user.read"
+      ]
+    },
+    {
+      "code": "user.organization.change",
+      "name": "用户：调整",
+      "module": "user",
+      "resourceType": "USER",
+      "action": "change",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "user.read"
+      ]
+    },
+    {
+      "code": "user.read",
+      "name": "用户：查看",
+      "module": "user",
+      "resourceType": "USER",
+      "action": "read",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": []
+    },
+    {
+      "code": "user.status",
+      "name": "用户：启停/生命周期",
+      "module": "user",
+      "resourceType": "USER",
+      "action": "status",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "user.read"
+      ]
+    },
+    {
+      "code": "user.update",
+      "name": "用户：修改",
+      "module": "user",
+      "resourceType": "USER",
+      "action": "update",
+      "dataMode": "SCOPED",
+      "risk": "NORMAL",
+      "grantMode": "CUSTOM_ALLOWED",
+      "requires": [
+        "user.read"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/online-sessions",
+      "permissionCode": "auth.session.read",
+      "kind": "PROTECTED",
+      "handler": "OnlineSessionsController.sessions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/online-sessions/{id}/force-logout",
+      "permissionCode": "auth.session.force",
+      "kind": "PROTECTED",
+      "handler": "OnlineSessionsController.force"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/online-users",
+      "permissionCode": "auth.session.read",
+      "kind": "PROTECTED",
+      "handler": "OnlineSessionsController.users"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/online-users/{id}/force-logout-all",
+      "permissionCode": "auth.session.force",
+      "kind": "PROTECTED",
+      "handler": "OnlineSessionsController.forceAll"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/options",
+      "permissionCode": null,
+      "kind": "PUBLIC",
+      "handler": "CredentialController.options"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/password-tickets/consume",
+      "permissionCode": null,
+      "kind": "PUBLIC",
+      "handler": "CredentialController.consume"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/policy",
+      "permissionCode": "auth.policy.read",
+      "kind": "PROTECTED",
+      "handler": "AuthPolicyController.current"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/auth/policy",
+      "permissionCode": "auth.policy.update",
+      "kind": "PROTECTED",
+      "handler": "AuthPolicyController.change"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/reauthenticate",
+      "permissionCode": null,
+      "kind": "SELF",
+      "handler": "CredentialController.reauthenticate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/departments",
+      "permissionCode": "department.read",
+      "kind": "PROTECTED",
+      "handler": "DepartmentController.list"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/departments",
+      "permissionCode": "department.create",
+      "kind": "PROTECTED",
+      "handler": "DepartmentController.create"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/departments/{id}",
+      "permissionCode": "department.delete",
+      "kind": "PROTECTED",
+      "handler": "DepartmentController.delete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/departments/{id}",
+      "permissionCode": "department.read",
+      "kind": "PROTECTED",
+      "handler": "DepartmentController.detail"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/departments/{id}",
+      "permissionCode": "department.update",
+      "kind": "PROTECTED",
+      "handler": "DepartmentController.update"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/departments/{id}/disable",
+      "permissionCode": "department.status",
+      "kind": "PROTECTED",
+      "handler": "DepartmentController.disable"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/departments/{id}/enable",
+      "permissionCode": "department.status",
+      "kind": "PROTECTED",
+      "handler": "DepartmentController.enable"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/departments/{id}/members",
+      "permissionCode": "department.read",
+      "kind": "PROTECTED",
+      "handler": "DepartmentController.members"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/departments/{id}/move",
+      "permissionCode": "department.move",
+      "kind": "PROTECTED",
+      "handler": "DepartmentController.move"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/institutions",
+      "permissionCode": "institution.read",
+      "kind": "PROTECTED",
+      "handler": "InstitutionController.list"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/institutions",
+      "permissionCode": "institution.create",
+      "kind": "PROTECTED",
+      "handler": "InstitutionController.create"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/institutions/{id}",
+      "permissionCode": "institution.delete",
+      "kind": "PROTECTED",
+      "handler": "InstitutionController.delete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/institutions/{id}",
+      "permissionCode": "institution.read",
+      "kind": "PROTECTED",
+      "handler": "InstitutionController.detail"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/institutions/{id}",
+      "permissionCode": "institution.update",
+      "kind": "PROTECTED",
+      "handler": "InstitutionController.update"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/institutions/{id}/disable",
+      "permissionCode": "institution.status",
+      "kind": "PROTECTED",
+      "handler": "InstitutionController.disable"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/institutions/{id}/enable",
+      "permissionCode": "institution.status",
+      "kind": "PROTECTED",
+      "handler": "InstitutionController.enable"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/institutions/{id}/members",
+      "permissionCode": "institution.read",
+      "kind": "PROTECTED",
+      "handler": "InstitutionController.members"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/institutions/{id}/move",
+      "permissionCode": "institution.move",
+      "kind": "PROTECTED",
+      "handler": "InstitutionController.move"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me",
+      "permissionCode": null,
+      "kind": "SELF",
+      "handler": "CredentialController.me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/navigation",
+      "permissionCode": null,
+      "kind": "SELF",
+      "handler": "NavigationController.navigation"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/password",
+      "permissionCode": null,
+      "kind": "SELF",
+      "handler": "CredentialController.change"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/permissions",
+      "permissionCode": null,
+      "kind": "SELF",
+      "handler": "F04"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/menu-nodes",
+      "permissionCode": "menu.read",
+      "kind": "PROTECTED",
+      "handler": "MenuController.page"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/menu-nodes",
+      "permissionCode": "menu.create",
+      "kind": "PROTECTED",
+      "handler": "MenuController.create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/menu-nodes/{id}",
+      "permissionCode": "menu.read",
+      "kind": "PROTECTED",
+      "handler": "MenuController.detail"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/menu-nodes/{id}",
+      "permissionCode": "menu.update",
+      "kind": "PROTECTED",
+      "handler": "MenuController.update"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/menu-nodes/{id}/delete",
+      "permissionCode": "menu.delete",
+      "kind": "PROTECTED",
+      "handler": "MenuController.delete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/menu-nodes/{id}/impact",
+      "permissionCode": "menu.read",
+      "kind": "PROTECTED",
+      "handler": "MenuController.impact"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/menu-nodes/{id}/move",
+      "permissionCode": "menu.move",
+      "kind": "PROTECTED",
+      "handler": "MenuController.move"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/menu-nodes/{id}/status",
+      "permissionCode": "menu.status",
+      "kind": "PROTECTED",
+      "handler": "MenuController.status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/menu-page-catalog",
+      "permissionCode": "menu.read",
+      "kind": "PROTECTED",
+      "handler": "MenuCatalogController.list"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-exports",
+      "permissionCode": "organization.export",
+      "kind": "PROTECTED",
+      "handler": "OrganizationTransferController.export"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organization-imports",
+      "permissionCode": "organization.import",
+      "kind": "PROTECTED",
+      "handler": "OrganizationTransferController.preview"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-imports/template",
+      "permissionCode": "organization.import",
+      "kind": "PROTECTED",
+      "handler": "OrganizationTransferController.template"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-imports/{id}",
+      "permissionCode": "organization.import",
+      "kind": "PROTECTED",
+      "handler": "OrganizationTransferController.get"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organization-imports/{id}/commit",
+      "permissionCode": "organization.import",
+      "kind": "PROTECTED",
+      "handler": "OrganizationTransferController.commit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-metadata/audits",
+      "permissionCode": "audit.read",
+      "kind": "PROTECTED",
+      "handler": "OrganizationMetadataController.audits"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-metadata/capabilities",
+      "permissionCode": "institution.read",
+      "kind": "PROTECTED",
+      "handler": "OrganizationMetadataController.capabilities"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-metadata/dictionaries",
+      "permissionCode": "institution.read",
+      "kind": "PROTECTED",
+      "handler": "OrganizationMetadataController.dictionaries"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-operations/{kind}/{id}/impact",
+      "permissionCode": "institution.read",
+      "kind": "PROTECTED",
+      "handler": "OrganizationOperationsController.impact"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organization-options",
+      "permissionCode": "institution.read",
+      "kind": "PROTECTED",
+      "handler": "OrganizationOperationsController.options"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/permission-catalog",
+      "permissionCode": "rbac.role.read",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/registration-applications",
+      "permissionCode": "auth.registration.read",
+      "kind": "PROTECTED",
+      "handler": "RegistrationController.list"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/registration-applications",
+      "permissionCode": null,
+      "kind": "PUBLIC",
+      "handler": "RegistrationController.submit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/registration-applications/{id}",
+      "permissionCode": "auth.registration.read",
+      "kind": "PROTECTED",
+      "handler": "RegistrationController.detail"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/registration-applications/{id}/approve",
+      "permissionCode": "auth.registration.approve",
+      "kind": "PROTECTED",
+      "handler": "RegistrationController.approve"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/registration-applications/{id}/reject",
+      "permissionCode": "auth.registration.reject",
+      "kind": "PROTECTED",
+      "handler": "RegistrationController.reject"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles",
+      "permissionCode": "rbac.role.read",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "permissionCode": "rbac.role.create",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles/{id}",
+      "permissionCode": "rbac.role.read",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/roles/{id}",
+      "permissionCode": "rbac.role.update",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/roles/{id}/delete",
+      "permissionCode": "rbac.role.delete",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles/{id}/members",
+      "permissionCode": "rbac.member.read",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/roles/{id}/members",
+      "permissionCode": "rbac.user.roles",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles/{id}/permissions",
+      "permissionCode": "rbac.role.read",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/roles/{id}/permissions",
+      "permissionCode": "rbac.role.permissions",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/roles/{id}/status",
+      "permissionCode": "rbac.role.status",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "permissionCode": null,
+      "kind": "PUBLIC",
+      "handler": "SessionController.session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/session/csrf",
+      "permissionCode": null,
+      "kind": "PUBLIC",
+      "handler": "SessionController.csrf"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/session/logout-all",
+      "permissionCode": null,
+      "kind": "SELF",
+      "handler": "CredentialController.logoutAll"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/session/oidc-logout",
+      "permissionCode": null,
+      "kind": "SELF",
+      "handler": "OidcController.logout"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users",
+      "permissionCode": "user.read",
+      "kind": "PROTECTED",
+      "handler": "UserController.list"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users",
+      "permissionCode": "user.create",
+      "kind": "PROTECTED",
+      "handler": "UserController.create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/{id}",
+      "permissionCode": "user.read",
+      "kind": "PROTECTED",
+      "handler": "UserController.detail"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/{id}",
+      "permissionCode": "user.update",
+      "kind": "PROTECTED",
+      "handler": "UserController.update"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/{id}/audits",
+      "permissionCode": "user.read",
+      "kind": "PROTECTED",
+      "handler": "UserController.audits"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/{id}/authentication",
+      "permissionCode": "auth.user.read",
+      "kind": "PROTECTED",
+      "handler": "CredentialController.summary"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/{id}/close",
+      "permissionCode": "user.status",
+      "kind": "PROTECTED",
+      "handler": "UserController.close"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/{id}/disable",
+      "permissionCode": "user.status",
+      "kind": "PROTECTED",
+      "handler": "UserController.disable"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/{id}/enable",
+      "permissionCode": "user.status",
+      "kind": "PROTECTED",
+      "handler": "UserController.enable"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/{id}/oidc-binding",
+      "permissionCode": "auth.oidc.bind",
+      "kind": "PROTECTED",
+      "handler": "OidcController.bind"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/{id}/oidc-binding/revoke",
+      "permissionCode": "auth.oidc.revoke",
+      "kind": "PROTECTED",
+      "handler": "OidcController.revoke"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/{id}/organization",
+      "permissionCode": "user.organization.change",
+      "kind": "PROTECTED",
+      "handler": "UserController.move"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/{id}/organization-history",
+      "permissionCode": "user.read",
+      "kind": "PROTECTED",
+      "handler": "UserController.history"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/{id}/password-tickets",
+      "permissionCode": "auth.password.issue",
+      "kind": "PROTECTED",
+      "handler": "CredentialController.issue"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/{id}/platform-administrator",
+      "permissionCode": "rbac.user.roles",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/{id}/roles",
+      "permissionCode": "rbac.member.read",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/users/{id}/roles",
+      "permissionCode": "rbac.user.roles",
+      "kind": "PROTECTED",
+      "handler": "F04"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/roles/{id}/member-checks",
+      "permissionCode": "rbac.member.read",
+      "kind": "PROTECTED",
+      "handler": "RoleController.checkMembers"
+    }
+  ]
+}

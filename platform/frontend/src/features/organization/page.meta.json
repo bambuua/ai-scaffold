@@ -1,0 +1,82 @@
+[
+  {
+    "pageKey": "organization",
+    "name": "组织管理",
+    "path": "#organization",
+    "actions": [
+      {
+        "actionKey": "institution.create",
+        "name": "新增机构",
+        "permissionCode": "institution.create"
+      },
+      {
+        "actionKey": "institution.update",
+        "name": "编辑机构",
+        "permissionCode": "institution.update"
+      },
+      {
+        "actionKey": "institution.move",
+        "name": "调整机构层级",
+        "permissionCode": "institution.move"
+      },
+      {
+        "actionKey": "institution.status",
+        "name": "启停机构",
+        "permissionCode": "institution.status"
+      },
+      {
+        "actionKey": "institution.delete",
+        "name": "删除机构",
+        "permissionCode": "institution.delete"
+      },
+      {
+        "actionKey": "institution.import",
+        "name": "导入机构",
+        "permissionCode": "institution.import"
+      },
+      {
+        "actionKey": "institution.export",
+        "name": "导出机构",
+        "permissionCode": "institution.export"
+      },
+      {
+        "actionKey": "department.create",
+        "name": "新增部门",
+        "permissionCode": "department.create"
+      },
+      {
+        "actionKey": "department.update",
+        "name": "编辑部门",
+        "permissionCode": "department.update"
+      },
+      {
+        "actionKey": "department.move",
+        "name": "调整部门层级",
+        "permissionCode": "department.move"
+      },
+      {
+        "actionKey": "department.status",
+        "name": "启停部门",
+        "permissionCode": "department.status"
+      },
+      {
+        "actionKey": "department.delete",
+        "name": "删除部门",
+        "permissionCode": "department.delete"
+      },
+      {
+        "actionKey": "department.import",
+        "name": "导入部门",
+        "permissionCode": "department.import"
+      },
+      {
+        "actionKey": "department.export",
+        "name": "导出部门",
+        "permissionCode": "department.export"
+      }
+    ],
+    "component": "pages/OrganizationPage.vue",
+    "description": "组织管理的已发布业务页面",
+    "readPermission": "institution.read"
+  }
+]

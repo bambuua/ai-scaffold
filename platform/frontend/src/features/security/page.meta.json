@@ -1,0 +1,42 @@
+[
+  {
+    "pageKey": "authentication",
+    "name": "认证管理",
+    "path": "#authentication",
+    "actions": [
+      {
+        "actionKey": "auth.registration.approve",
+        "name": "通过申请",
+        "permissionCode": "auth.registration.approve"
+      },
+      {
+        "actionKey": "auth.registration.reject",
+        "name": "拒绝申请",
+        "permissionCode": "auth.registration.reject"
+      },
+      {
+        "actionKey": "auth.policy.update",
+        "name": "修改注册策略",
+        "permissionCode": "auth.policy.update"
+      }
+    ],
+    "component": "pages/AuthAdministrationPage.vue",
+    "description": "认证管理的已发布业务页面",
+    "readPermission": "auth.registration.read"
+  },
+  {
+    "pageKey": "online",
+    "name": "在线用户",
+    "path": "#online",
+    "actions": [
+      {
+        "actionKey": "auth.session.force",
+        "name": "强退会话",
+        "permissionCode": "auth.session.force"
+      }
+    ],
+    "component": "pages/OnlinePage.vue",
+    "description": "在线用户的已发布业务页面",
+    "readPermission": "auth.session.read"
+  }
+]

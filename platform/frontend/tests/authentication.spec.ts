@@ -1,0 +1,138 @@
+import { test, expect, type Page, type APIRequestContext } from '@playwright/test'
+
+// 仅操作独立F03验证库，禁止将地址改成用户8080预览。
+const base = 'http://127.0.0.1:8081'
+const adminPassword = 'F03.integration.password!'
+test.use({ channel: 'chrome', viewport: { width: 1440, height: 1000 }, actionTimeout: 15000 })
+test.skip(process.env.F03_BROWSER_TEST !== 'true', '需要显式启用F03专用验证服务')
+test.setTimeout(120000)
+
+async function command(api: APIRequestContext, path: string, data: unknown, method = 'POST') {
+  const csrf = (await (await api.get(base + '/api/v1/session/csrf')).json()).data
+  const response = await api.fetch(base + path, { method, headers: { [csrf.headerName]: csrf.token }, data })
+  expect(response.ok(), `请求状态 ${response.status()}`).toBeTruthy()
+  return response.status() === 204 ? undefined : (await response.json()).data
+}
+async function login(page: Page, username: string, password: string, bootstrap = false) {
+  await page.goto(base)
+  if (bootstrap) await page.getByText('引导管理员', { exact: true }).click()
+  await page.getByRole('textbox', { name: '账号', exact: true }).fill(username)
+  await page.locator('input[type=password]').fill(password)
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(page.getByRole('link', { name: '个人账户', exact: true })).toBeVisible()
+}
+async function confirmPassword(page: Page, retryWrongPassword = false) {
+  const dialog = page.getByRole('dialog', { name: '确认管理员身份' })
+  if (retryWrongPassword) {
+    await dialog.locator('input[type=password]').fill('incorrect-password')
+    await dialog.getByRole('button', { name: '验证身份', exact: true }).click()
+    await expect(dialog.getByText('身份确认失败', { exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: '用户管理', exact: true })).toBeVisible()
+  }
+  await dialog.locator('input[type=password]').fill(adminPassword)
+  await dialog.getByRole('button', { name: '验证身份', exact: true }).click()
+  await expect(dialog).not.toBeVisible()
+}
+
+test('首次密码设置、普通用户页面、多设备与单个及全部强退', async ({ page, browser }, info) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  await login(page, 'f03admin', adminPassword, true)
+  const suffix = Date.now().toString()
+  const org = await command(page.request, '/api/v1/institutions', { code: 'F03B' + suffix, name: 'F03浏览器机构' + suffix, typeCode: 'BRANCH', sortOrder: 0 })
+  const username = 'browser.' + suffix
+  await command(page.request, '/api/v1/users', { username, displayName: 'F03浏览器用户', institutionId: org.id })
+  await page.getByRole('link', { name: '用户管理', exact: true }).click()
+  await page.getByRole('textbox', { name: '搜索账号或姓名' }).fill(username)
+  await page.getByRole('textbox', { name: '搜索账号或姓名' }).press('Enter')
+  await page.locator('.el-table__body-wrapper tr').filter({ hasText: username }).getByRole('button', { name: 'F03浏览器用户', exact: true }).click()
+  await page.getByRole('button', { name: '发放首次设置链接', exact: true }).click()
+  const credential = page.getByRole('dialog', { name: '确认认证变更' })
+  await credential.getByRole('textbox', { name: '核验依据与操作原因' }).fill('已人工核验身份，发放首次设置入口')
+  await credential.getByRole('button', { name: '确认身份并执行' }).click()
+  await confirmPassword(page, true)
+  await expect(page.locator('.one-time-link')).toBeVisible()
+  const url = await page.locator('.one-time-link').innerText()
+  const password = 'Browser.functional.password.2026'
+  const first = await browser.newContext(), second = await browser.newContext()
+  const firstPage = await first.newPage(), secondPage = await second.newPage()
+  await firstPage.goto(url)
+  await expect(firstPage).not.toHaveURL(/token=/)
+  await firstPage.getByLabel('新密码', { exact: true }).fill(password)
+  await firstPage.getByLabel('确认新密码', { exact: true }).fill(password)
+  await firstPage.getByRole('button', { name: '保存密码', exact: true }).click()
+  await expect(firstPage.getByText('密码已设置', { exact: true })).toBeVisible()
+  await firstPage.getByRole('button', { name: '返回登录' }).click()
+  await login(firstPage, username, password)
+  await expect(firstPage.getByRole('heading', { name: '个人账户', exact: true })).toBeVisible()
+  await expect(firstPage.getByRole('link', { name: '用户管理', exact: true })).toHaveCount(0)
+  await expect(firstPage.getByText(org.name, { exact: true })).toBeVisible()
+  await login(secondPage, username, password)
+  await page.getByRole('button', { name: '已交付，隐藏链接' }).click()
+  await page.getByRole('dialog', { name: '用户详情' }).locator('.el-drawer__close-btn').click()
+  await page.getByRole('link', { name: '在线用户', exact: true }).click()
+  await page.getByRole('textbox', { name: '搜索账号或姓名' }).fill(username)
+  await page.getByRole('button', { name: '查询', exact: true }).click()
+  await expect(page.locator('.el-table__body-wrapper tr')).toHaveCount(1)
+  await expect(page.locator('.el-table__body-wrapper tr').filter({ hasText: username })).toContainText('2')
+  await page.getByRole('button', { name: '查看会话', exact: true }).click()
+  await expect(page.locator('.el-table__body-wrapper tr')).toHaveCount(2)
+  await page.getByRole('button', { name: '强退', exact: true }).first().click()
+  let force = page.getByRole('dialog', { name: '确认强制退出' })
+  await force.getByRole('textbox', { name: '强退原因' }).fill('仅撤销指定设备')
+  await force.getByRole('button', { name: '确认身份并强退' }).click()
+  await confirmPassword(page)
+  await expect(page.locator('.el-table__body-wrapper tr')).toHaveCount(1)
+  const a = (await (await first.request.get(base + '/api/v1/session')).json()).data.authenticated
+  const b = (await (await second.request.get(base + '/api/v1/session')).json()).data.authenticated
+  expect([a, b].filter(Boolean)).toHaveLength(1)
+  await page.getByText('在线用户', { exact: true }).last().click()
+  await page.getByRole('button', { name: '全部强退', exact: true }).click()
+  force = page.getByRole('dialog', { name: '确认强制退出' })
+  await force.getByRole('textbox', { name: '强退原因' }).fill('撤销账号全部现有设备')
+  await force.getByRole('button', { name: '确认身份并强退' }).click()
+  await confirmPassword(page)
+  await expect(page.getByText('当前没有匹配的在线记录')).toBeVisible()
+  await login(firstPage, username, password)
+  await expect(firstPage.getByText(org.name, { exact: true })).toBeVisible()
+  await firstPage.screenshot({ path: info.outputPath('personal-account.png'), fullPage: true })
+  await page.getByRole('button', { name: '刷新', exact: true }).click()
+  await expect(page.locator('.el-table__body-wrapper tr').filter({ hasText: username })).toHaveCount(1)
+  await page.screenshot({ path: info.outputPath('online-users.png'), fullPage: true })
+  expect(errors).toEqual([])
+  await first.close(); await second.close()
+})
+
+test('注册策略、匿名申请与树形分配组织审批', async ({ page, browser }, info) => {
+  await login(page, 'f03admin', adminPassword, true)
+  const policy = (await (await page.request.get(base + '/api/v1/auth/policy')).json()).data
+  if (policy.registrationMode !== 'CLOSED') await command(page.request, '/api/v1/auth/policy', { version: policy.version, registrationMode: 'CLOSED', reason: '注册页面用例独立准备' }, 'PATCH')
+  const suffix = Date.now().toString()
+  const org = await command(page.request, '/api/v1/institutions', { code: 'F03R' + suffix, name: 'F03审批机构' + suffix, typeCode: 'BRANCH', sortOrder: 0 })
+  await page.getByRole('link', { name: '认证管理', exact: true }).click()
+  await page.getByText('管理员审核', { exact: true }).click()
+  await page.getByRole('textbox', { name: '变更原因' }).fill('开启审核注册功能验证')
+  await page.getByRole('button', { name: '保存策略' }).click()
+  await confirmPassword(page)
+  const context = await browser.newContext(), visitor = await context.newPage()
+  await visitor.goto(base)
+  await visitor.getByRole('button', { name: '申请账号', exact: true }).click()
+  await visitor.getByRole('textbox', { name: '账号', exact: true }).fill('applicant.' + suffix)
+  await visitor.getByRole('textbox', { name: '姓名', exact: true }).fill('待审核申请用户')
+  await visitor.getByRole('textbox', { name: '联系邮箱' }).fill('applicant@example.com')
+  await visitor.getByRole('textbox', { name: '申请说明' }).fill('申请研发平台使用权限')
+  await visitor.getByRole('button', { name: '提交申请' }).click()
+  await expect(visitor.getByText('申请已接收', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '查询', exact: true }).click()
+  const row = page.locator('.el-table__body-wrapper tr').filter({ hasText: 'applicant.' + suffix })
+  await row.getByRole('button', { name: '通过', exact: true }).click()
+  const review = page.getByRole('dialog', { name: '审核通过并创建账号' })
+  await review.getByRole('combobox', { name: '所属机构（必选）' }).fill(org.name)
+  await page.locator('.el-select-dropdown:visible').getByText(org.name, { exact: true }).click()
+  await review.getByRole('textbox', { name: '审核依据与原因' }).fill('已核验企业归属')
+  await review.getByRole('button', { name: '确认通过' }).click()
+  await expect(page.getByRole('dialog', { name: '建立账户认证' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '发放首次设置链接' })).toBeVisible()
+  await page.screenshot({ path: info.outputPath('registration-approved.png'), fullPage: true })
+  await context.close()
+})

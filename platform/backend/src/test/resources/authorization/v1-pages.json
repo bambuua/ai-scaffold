@@ -1,0 +1,235 @@
+[
+  {
+    "pageKey": "organization",
+    "name": "组织管理",
+    "path": "#organization",
+    "permissionCode": "institution.read",
+    "actions": [
+      {
+        "actionKey": "institution.create",
+        "name": "新增机构",
+        "permissionCode": "institution.create"
+      },
+      {
+        "actionKey": "institution.update",
+        "name": "编辑机构",
+        "permissionCode": "institution.update"
+      },
+      {
+        "actionKey": "institution.move",
+        "name": "调整机构层级",
+        "permissionCode": "institution.move"
+      },
+      {
+        "actionKey": "institution.status",
+        "name": "启停机构",
+        "permissionCode": "institution.status"
+      },
+      {
+        "actionKey": "institution.delete",
+        "name": "删除机构",
+        "permissionCode": "institution.delete"
+      },
+      {
+        "actionKey": "institution.import",
+        "name": "导入机构",
+        "permissionCode": "institution.import"
+      },
+      {
+        "actionKey": "institution.export",
+        "name": "导出机构",
+        "permissionCode": "institution.export"
+      },
+      {
+        "actionKey": "department.create",
+        "name": "新增部门",
+        "permissionCode": "department.create"
+      },
+      {
+        "actionKey": "department.update",
+        "name": "编辑部门",
+        "permissionCode": "department.update"
+      },
+      {
+        "actionKey": "department.move",
+        "name": "调整部门层级",
+        "permissionCode": "department.move"
+      },
+      {
+        "actionKey": "department.status",
+        "name": "启停部门",
+        "permissionCode": "department.status"
+      },
+      {
+        "actionKey": "department.delete",
+        "name": "删除部门",
+        "permissionCode": "department.delete"
+      },
+      {
+        "actionKey": "department.import",
+        "name": "导入部门",
+        "permissionCode": "department.import"
+      },
+      {
+        "actionKey": "department.export",
+        "name": "导出部门",
+        "permissionCode": "department.export"
+      }
+    ]
+  },
+  {
+    "pageKey": "users",
+    "name": "用户管理",
+    "path": "#users",
+    "permissionCode": "user.read",
+    "actions": [
+      {
+        "actionKey": "user.create",
+        "name": "新增用户",
+        "permissionCode": "user.create"
+      },
+      {
+        "actionKey": "user.update",
+        "name": "编辑用户",
+        "permissionCode": "user.update"
+      },
+      {
+        "actionKey": "user.status",
+        "name": "调整用户状态",
+        "permissionCode": "user.status"
+      },
+      {
+        "actionKey": "user.organization.change",
+        "name": "调整用户归属",
+        "permissionCode": "user.organization.change"
+      },
+      {
+        "actionKey": "auth.password.issue",
+        "name": "发放密码设置或重置链接",
+        "permissionCode": "auth.password.issue"
+      },
+      {
+        "actionKey": "auth.oidc.bind",
+        "name": "绑定企业身份",
+        "permissionCode": "auth.oidc.bind"
+      },
+      {
+        "actionKey": "auth.oidc.revoke",
+        "name": "撤销企业身份绑定",
+        "permissionCode": "auth.oidc.revoke"
+      }
+    ]
+  },
+  {
+    "pageKey": "authentication",
+    "name": "认证管理",
+    "path": "#authentication",
+    "permissionCode": "auth.registration.read",
+    "actions": [
+      {
+        "actionKey": "auth.registration.approve",
+        "name": "通过申请",
+        "permissionCode": "auth.registration.approve"
+      },
+      {
+        "actionKey": "auth.registration.reject",
+        "name": "拒绝申请",
+        "permissionCode": "auth.registration.reject"
+      },
+      {
+        "actionKey": "auth.policy.update",
+        "name": "修改注册策略",
+        "permissionCode": "auth.policy.update"
+      }
+    ]
+  },
+  {
+    "pageKey": "online",
+    "name": "在线用户",
+    "path": "#online",
+    "permissionCode": "auth.session.read",
+    "actions": [
+      {
+        "actionKey": "auth.session.force",
+        "name": "强退会话",
+        "permissionCode": "auth.session.force"
+      }
+    ]
+  },
+  {
+    "pageKey": "menus",
+    "name": "菜单维护",
+    "path": "#menus",
+    "permissionCode": "menu.read",
+    "actions": [
+      {
+        "actionKey": "menu.create",
+        "name": "新增菜单",
+        "permissionCode": "menu.create"
+      },
+      {
+        "actionKey": "menu.update",
+        "name": "编辑菜单",
+        "permissionCode": "menu.update"
+      },
+      {
+        "actionKey": "menu.move",
+        "name": "调整菜单层级",
+        "permissionCode": "menu.move"
+      },
+      {
+        "actionKey": "menu.status",
+        "name": "启停菜单",
+        "permissionCode": "menu.status"
+      },
+      {
+        "actionKey": "menu.delete",
+        "name": "删除菜单",
+        "permissionCode": "menu.delete"
+      }
+    ]
+  },
+  {
+    "pageKey": "roles",
+    "name": "角色权限",
+    "path": "#roles",
+    "permissionCode": "rbac.role.read",
+    "actions": [
+      {
+        "actionKey": "rbac.role.create",
+        "name": "新增角色",
+        "permissionCode": "rbac.role.create"
+      },
+      {
+        "actionKey": "rbac.role.update",
+        "name": "修改角色",
+        "permissionCode": "rbac.role.update"
+      },
+      {
+        "actionKey": "rbac.role.status",
+        "name": "启停角色",
+        "permissionCode": "rbac.role.status"
+      },
+      {
+        "actionKey": "rbac.role.delete",
+        "name": "删除角色",
+        "permissionCode": "rbac.role.delete"
+      },
+      {
+        "actionKey": "rbac.role.permissions",
+        "name": "配置角色权限",
+        "permissionCode": "rbac.role.permissions"
+      },
+      {
+        "actionKey": "rbac.user.roles",
+        "name": "分配用户角色",
+        "permissionCode": "rbac.user.roles"
+      },
+      {
+        "actionKey": "rbac.member.read",
+        "name": "查看角色成员",
+        "permissionCode": "rbac.member.read"
+      }
+    ]
+  }
+]

@@ -1,0 +1,508 @@
+@import '../shared/styles/tokens.css';
+@import '../features/organization/styles/organization.css';
+@import '../features/security/styles.css';
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: var(--ui-font-family);
+  color: var(--text);
+  background: var(--canvas);
+  font-size: 14px;
+  line-height: 1.6;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button,
+a {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+/* 短屏幕只滚动弹窗内容，标题和关闭按钮一直留在可视范围。 */
+.el-overlay > .el-overlay-dialog {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: 12px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.el-overlay > .el-overlay-dialog:has(> .el-dialog.is-fullscreen) {
+  padding: 0;
+}
+.el-overlay-dialog > .el-dialog:not(.is-fullscreen) {
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  min-block-size: 0;
+  margin: 0;
+}
+.el-overlay-dialog > .el-dialog > :is(.el-dialog__header, .el-dialog__footer) {
+  flex: none;
+}
+.el-overlay-dialog > .el-dialog > .el-dialog__body,
+.el-drawer .el-drawer__body {
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.app-shell {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.sidebar {
+  background: var(--sidebar);
+  color: white;
+  padding: 30px 18px;
+  display: flex;
+  flex-direction: column;
+}
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 650;
+  margin-bottom: 52px;
+}
+.brand small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  color: #a4b5cb;
+  margin-top: 5px;
+}
+.brand-symbol {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  background: var(--primary);
+  border-radius: 10px;
+  font-weight: 750;
+  font-size: 23px;
+}
+.nav-caption {
+  color: #97aac2;
+  font-size: 11px;
+  margin: 0 14px 14px;
+  letter-spacing: 0.08em;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  color: white;
+  text-decoration: none;
+  border-radius: 7px;
+}
+.nav-item.active {
+  background: #263e60;
+  box-shadow: inset 3px 0 #6b9dff;
+}
+.nav-end {
+  margin-left: auto;
+  font-size: 12px;
+}
+.sidebar-footer {
+  margin-top: auto;
+  padding: 30px 14px 0;
+  font-size: 12px;
+  color: #a4b5cb;
+}
+.sidebar-footer span {
+  display: block;
+  font-size: 11px;
+  color: #7187a3;
+}
+.workspace {
+  min-width: 0;
+}
+.topbar {
+  height: 68px;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+.separator {
+  margin: 0 12px;
+  color: #c0cad6;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar {
+  background: #e9effa;
+  color: #3c64a0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+h1 {
+  font-size: 28px;
+  margin: 5px 0 8px;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+h2 {
+  font-size: 18px;
+}
+.eyebrow {
+  font-size: 10px;
+  color: var(--primary);
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+.muted {
+  color: var(--muted);
+}
+.login-shell {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--canvas);
+  padding: 24px;
+}
+.login-brand-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.login-card {
+  position: relative;
+  width: 420px;
+  max-width: 100%;
+  background: var(--workbench-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--ui-sheet-radius);
+  padding: 40px;
+  box-shadow: var(--workbench-elevation);
+}
+.brand-symbol img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.login-card .brand-symbol {
+  margin-bottom: 24px;
+}
+.login-card h1 {
+  font-size: var(--ui-page-title-size);
+  line-height: var(--ui-page-title-line);
+}
+.login-card .el-form {
+  margin-top: 28px;
+}
+.login-button {
+  margin-top: 20px;
+  width: 100%;
+  min-height: 42px;
+}
+.startup {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 980px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    padding: 14px 20px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+  }
+  .brand {
+    margin: 0;
+  }
+  .brand small,
+  .nav-caption,
+  .sidebar-footer {
+    display: none;
+  }
+  .nav-item {
+    padding: 9px 12px;
+  }
+  .topbar {
+    padding: 0 20px;
+  }
+}
+@media (max-width: 600px) {
+  .brand {
+    font-size: 14px;
+  }
+  .brand-symbol {
+    width: 30px;
+    height: 30px;
+  }
+  .sidebar {
+    gap: 12px;
+  }
+  .topbar {
+    height: 56px;
+  }
+  .account > span:not(.avatar) {
+    display: none;
+  }
+  .login-card {
+    padding: 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 应用壳沿用用户确认的深色导航与浅色内容布局。 */
+.app-shell {
+  grid-template-columns: 256px minmax(0, 1fr);
+}
+.sidebar {
+  background: #0f172a;
+  padding: 0 12px 16px;
+}
+.sidebar .brand {
+  min-height: 56px;
+  padding: 0 8px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid #334155;
+}
+.sidebar .brand small {
+  display: none;
+}
+.sidebar-navigation {
+  min-width: 0;
+}
+.nav-group-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: #cbd5e1;
+  text-align: left;
+  padding: 10px 12px;
+}
+.nav-group-toggle::after {
+  content: '';
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+  width: 6px;
+  height: 6px;
+  transform: rotate(-45deg);
+}
+.nav-group-toggle[aria-expanded='true']::after {
+  transform: rotate(45deg);
+}
+.nav-children {
+  padding-left: 12px;
+}
+.sidebar .nav-item {
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.nav-group-toggle:hover,
+.sidebar .nav-item:hover {
+  background: #1e293b;
+}
+.sidebar .nav-item.active {
+  background: #2563eb;
+  box-shadow: 0 2px 6px #2563eb40;
+}
+.topbar {
+  height: 56px;
+  padding: 0 24px;
+}
+.heading-actions {
+  flex-wrap: wrap;
+}
+.heading-actions {
+  gap: 8px;
+}
+.heading-actions .el-button + .el-button {
+  margin-left: 0;
+}
+@media (min-width: 981px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+  }
+}
+@media (max-width: 980px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    display: block;
+  }
+  .sidebar .nav-item,
+  .nav-group-toggle {
+    min-height: 44px;
+  }
+}
+
+/* 工作区统一提供页面外层间距，页面仅设置内部布局。 */
+.workspace-content {
+  min-width: 0;
+  padding: 24px;
+}
+.workspace-content h1 {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+@media (max-width: 600px) {
+  .workspace-content {
+    padding: 16px;
+  }
+  .topbar {
+    padding-inline: 16px;
+  }
+}
+
+/* 工作区列表共用标题、筛选和表格容器。 */
+.workbench-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.workbench-panel {
+  min-width: 0;
+  margin-block: 12px 20px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+}
+.workbench-filters {
+  margin-bottom: 12px;
+}
+.workbench-filters > .file-date-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.workbench-select {
+  flex: 0 1 170px;
+  width: 170px;
+  max-width: 100%;
+  min-width: 140px;
+}
+.workbench-panel > .el-pagination {
+  margin-top: 16px;
+}
+/* 分页按所在面板的宽度换行，包括桌面上打开检查器后的窄主栏。 */
+.el-pagination {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px 8px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+.el-pagination
+  > :is(
+    .el-pagination__total,
+    .el-pagination__sizes,
+    .el-pagination__jump,
+    .btn-prev,
+    .btn-next,
+    .el-pager
+  ) {
+  margin-inline: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.el-pagination > .el-pager {
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .workbench-panel {
+    padding: 12px;
+  }
+}
+
+/* 参考页面的独立白色筛选卡片和可换行字段。 */
+.workspace-content
+  :is(.filters, .menu-filter, .security-toolbar, .role-page > .el-form, .workbench-filters) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-block: 12px;
+}
+.workspace-content :is(.filters, .menu-filter, .role-page > .el-form) .el-form-item {
+  margin: 0;
+  max-width: 100%;
+}
+.workspace-content .filter-keyword.el-input {
+  width: 260px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.workspace-content .filter-keyword .el-input__inner {
+  color: var(--text);
+}
+.workspace-content .filter-keyword .el-input__inner::placeholder {
+  color: #64748b;
+}
+@media (max-width: 600px) {
+  .workspace-content .filter-keyword.el-input {
+    width: 220px;
+  }
+}
+
+/* 窄屏把表格宽度留在表格滚动区。 */
+@media (max-width: 760px) {
+  .workspace-content :is(.organization-layout, .menu-layout) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-content .el-pagination {
+    --el-pagination-button-width: 24px;
+  }
+}

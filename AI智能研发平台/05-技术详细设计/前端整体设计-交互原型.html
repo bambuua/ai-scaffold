@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>研发平台 · 界面原型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#17243a;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:1px solid #dce3ed;border-radius:7px;background:white;color:inherit;padding:8px 12px}button:focus-visible,input:focus-visible{outline:2px solid #1e40af;outline-offset:2px}.shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}aside,header,.panel{background:white;border:1px solid #dce3ed}aside{padding:20px 14px}.brand{font-size:17px;font-weight:700;margin-bottom:24px}.nav{display:grid;gap:6px}.nav summary{cursor:pointer;padding:8px 6px;font-weight:700}.nav summary:focus-visible{outline:2px solid #1e40af;outline-offset:2px}.nav button{display:block;width:calc(100% - 16px);margin-left:16px;text-align:left;border:0}.nav [aria-pressed=true],.tree [aria-pressed=true]{background:#e8efff;color:#1e40af;font-weight:700}header{min-height:56px;padding:14px 24px;display:flex;justify-content:space-between}main{padding:24px}h1{font-size:24px;margin:0}h2{font-size:15px;margin-top:0}.split{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;margin-top:20px}.panel{border-radius:10px;padding:16px}.top,.filters,.footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.top,.footer{justify-content:space-between}.primary{background:#1e40af;color:white;border-color:#1e40af}.tree{display:grid;gap:8px}.scroll{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:480px}th,td{text-align:left;padding:12px;border-bottom:1px solid #dce3ed}th{background:#f5f7fb}.muted{color:#4b5b72}.footer{margin-top:16px}input{border:1px solid #b3bfd3;border-radius:6px;padding:8px;max-width:100%}dialog{border:1px solid #dce3ed;border-radius:10px;width:min(450px,92vw);padding:24px}dialog::backdrop{background:#17243a66}label{display:block;margin-block:12px}@media(max-width:760px){.shell,.split{grid-template-columns:minmax(0,1fr)}aside{padding:12px}.brand{margin:0 0 8px}.nav{grid-template-columns:1fr 1fr}main{padding:14px}button{min-height:44px}}
+body{background:#f8fafc;color:#0f172a}
+.shell{grid-template-columns:256px minmax(0,1fr)}
+aside{background:#0f172a;color:#cbd5e1;border:0;padding:0 12px}
+.brand{display:flex;align-items:center;gap:10px;color:white;min-height:56px;border-bottom:1px solid #334155;margin:0 -12px 12px;padding:0 16px}
+.brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#3b82f6,#4f46e5);color:white;font-weight:700}
+.nav details{padding:3px 0}.nav summary{color:#cbd5e1}.nav details[open] summary{color:white}
+.nav button{background:transparent;color:#cbd5e1;margin-top:4px}
+.nav button:hover{background:#1e293b;color:white}
+.nav [aria-pressed=true]{background:#2563eb;color:white;box-shadow:0 2px 6px #2563eb40}
+header{border-width:0 0 1px;border-color:#e2e8f0}
+.panel{border-color:#e2e8f0;box-shadow:0 1px 3px #0f172a0d}
+.primary{background:#2563eb;border-color:#2563eb}
+th{background:#f8fafc;color:#475569}
+@media(min-width:761px){.shell>aside{position:sticky;top:0;height:100vh;overflow:auto}}
+@media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}aside{padding-bottom:10px}}
+</style>
+<div class="shell"><aside><div class="brand"><span class="brand-mark" aria-hidden="true">AI</span>AI 智能研发平台</div><nav class="nav" aria-label="功能导航"><details open><summary>组织与人员</summary><button aria-pressed="true" data-page="组织管理">组织管理</button></details><details><summary>系统管理</summary><button aria-pressed="false" data-page="数据字典">数据字典</button></details></nav></aside>
+<div><header><span id="crumb">平台管理 / 组织管理</span><span>演示账号</span></header><main>
+<div class="top"><div><h1 id="title">组织管理</h1><div class="muted" id="subtitle"></div></div><button class="primary" id="add">新增机构</button></div>
+<div class="split"><section class="panel"><h2 id="tree-title">机构目录</h2><div class="tree" id="tree"></div></section>
+<section class="panel"><form class="filters" id="filter"><label for="zero" style="margin:0">名称</label><input id="zero" placeholder="输入名称"><button class="primary">查询</button><button type="button" id="reset">清空</button></form>
+<div class="scroll"><table><thead><tr><th>名称</th><th>编码</th><th>状态</th></tr></thead><tbody id="rows"></tbody></table></div><div class="footer muted" id="total" aria-live="polite"></div></section></div></main></div></div>
+<dialog id="dialog"><form method="dialog"><h2 id="dialog-title"></h2><p class="muted" id="context"></p><label>名称（必填）<br><input required maxlength="64"></label><div class="top"><button formnovalidate>取消</button><button class="primary">验证并关闭</button></div></form></dialog>
+<script>
+const el=id=>document.getElementById(id);
+const pages={'组织管理':{label:'机构目录',add:'新增机构',groups:{'研发总部':[['研发总部','HQ'],['平台研发中心','PLATFORM'],['质量保障中心','QUALITY']],'平台研发中心':[['平台研发中心','PLATFORM']]}},'数据字典':{label:'字典类型',add:'新增条目',groups:{'机构类型':[['总机构','HEADQUARTERS'],['分支机构','BRANCH']],'部门类型':[['技术部门','TECHNOLOGY'],['业务部门','BUSINESS']]}}};
+let selected='组织管理', group='研发总部';
+function rows(){const list=pages[selected].groups[group].filter(([name])=>name.includes(el('zero').value.trim()));el('rows').replaceChildren();for(const item of list){const row=el('rows').insertRow();for(const value of [...item,'启用'])row.insertCell().textContent=value}if(!list.length){const cell=el('rows').insertRow().insertCell();cell.colSpan=3;cell.textContent='没有匹配的数据，可清空条件后重试。'}el('total').textContent='共 '+list.length+' 条 · 第 1 页'}
+function draw(){const page=pages[selected];el('title').textContent=selected;el('crumb').textContent='平台管理 / '+selected;el('subtitle').textContent='当前范围 · '+group;el('tree-title').textContent=page.label;el('add').textContent=page.add;el('tree').replaceChildren(...Object.keys(page.groups).map(name=>{const button=document.createElement('button');button.textContent=name;button.setAttribute('aria-pressed',String(name===group));button.onclick=()=>{group=name;el('zero').value='';draw();[...el('tree').children].find(x=>x.textContent===name).focus()};return button}));rows()}
+document.querySelectorAll('[data-page]').forEach(button=>button.onclick=()=>{selected=button.dataset.page;group=Object.keys(pages[selected].groups)[0];el('zero').value='';document.querySelectorAll('[data-page]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));draw()});
+el('filter').onsubmit=event=>{event.preventDefault();rows()};el('reset').onclick=()=>{el('zero').value='';rows()};el('add').onclick=()=>{el('dialog-title').textContent=pages[selected].add;el('context').textContent='当前范围 · '+group+'。原型仅展示表单交互。';el('dialog').showModal()};draw();
+</script></html>
+
+
