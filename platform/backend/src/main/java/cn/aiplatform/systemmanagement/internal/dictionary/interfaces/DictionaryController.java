@@ -9,6 +9,7 @@ import cn.aiplatform.shared.security.ApiAccess;
 import cn.aiplatform.systemmanagement.internal.dictionary.application.Dictionaries;
 import cn.aiplatform.systemmanagement.internal.dictionary.application.DictionaryStore;
 import java.util.List;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -126,6 +127,39 @@ public class DictionaryController {
       @RequestHeader(value = "If-Match", required = false) String tag,
       @RequestBody Change input) {
     return save(type, code, version(tag), input);
+  }
+
+  /** 删除原因随变更写入公共审计。 */
+  public record Deletion(String reason) {}
+
+  /**
+   * @param code 类型编码
+   * @param tag 原版本
+   * @param input 删除原因
+   */
+  @DeleteMapping("/api/v1/dictionary-types/{code}")
+  @ApiAccess(kind = ApiAccess.Kind.PROTECTED, permission = DICTIONARY_WRITE, name = "删除字典类型")
+  public void deleteType(
+      @PathVariable String code,
+      @RequestHeader(value = "If-Match", required = false) String tag,
+      @RequestBody Deletion input) {
+    dictionaries.deleteType(code, version(tag), input.reason());
+  }
+
+  /**
+   * @param type 所属类型
+   * @param code 条目编码
+   * @param tag 原版本
+   * @param input 删除原因
+   */
+  @DeleteMapping("/api/v1/dictionaries/{type}/items/{code}")
+  @ApiAccess(kind = ApiAccess.Kind.PROTECTED, permission = DICTIONARY_WRITE, name = "删除字典条目")
+  public void deleteItem(
+      @PathVariable String type,
+      @PathVariable String code,
+      @RequestHeader(value = "If-Match", required = false) String tag,
+      @RequestBody Deletion input) {
+    dictionaries.deleteItem(type, code, version(tag), input.reason());
   }
 
   private static long version(String tag) {

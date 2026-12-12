@@ -16,7 +16,7 @@ public interface OrganizationMetadataMapper {
   @Select(
       """
       SELECT kind,code,label,enabled FROM sys_org_dictionary
-      WHERE kind IN ('INSTITUTION','DEPARTMENT') ORDER BY kind,sort_order,code
+      WHERE deleted_at IS NULL AND kind IN ('INSTITUTION','DEPARTMENT') ORDER BY kind,sort_order,code
       """)
   List<DictionaryOption> dictionaries();
 

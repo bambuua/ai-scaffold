@@ -18,7 +18,7 @@ public interface DictionaryMapper {
    * @return 已登记类型目录
    */
   @Select(
-      "SELECT code,name,description,sort_order,version FROM sys_dictionary_type ORDER BY sort_order,code")
+      "SELECT code,name,description,sort_order,version FROM sys_dictionary_type WHERE deleted_at IS NULL ORDER BY sort_order,code")
   List<Type> types();
 
   /**
@@ -26,7 +26,7 @@ public interface DictionaryMapper {
    * @return 类型资料或空
    */
   @Select(
-      "SELECT code,name,description,sort_order,version FROM sys_dictionary_type WHERE code=#{code}")
+      "SELECT code,name,description,sort_order,version FROM sys_dictionary_type WHERE deleted_at IS NULL AND code=#{code}")
   Type type(String code);
 
   /**
@@ -44,7 +44,7 @@ public interface DictionaryMapper {
   @Update(
       """
       UPDATE sys_dictionary_type SET name=#{name},description=#{description},
-        sort_order=#{sortOrder},version=version+1 WHERE code=#{code} AND version=#{version}
+        sort_order=#{sortOrder},version=version+1 WHERE code=#{code} AND version=#{version} AND deleted_at IS NULL
       """)
   int updateType(Type type);
 
@@ -63,7 +63,7 @@ public interface DictionaryMapper {
           WHEN d.kind='DEPARTMENT' THEN (SELECT COUNT(*) FROM sys_department p WHERE p.type_code=d.code)
           ELSE NULL
         END AS reference_count
-      FROM sys_org_dictionary d WHERE d.kind=#{kind} ORDER BY d.sort_order,d.code
+      FROM sys_org_dictionary d WHERE d.kind=#{kind} AND d.deleted_at IS NULL ORDER BY d.sort_order,d.code
       """)
   IPage<ListedItem> page(Page<ListedItem> page, String kind);
 
@@ -89,7 +89,49 @@ public interface DictionaryMapper {
   @Update(
       """
       UPDATE sys_org_dictionary SET label=#{label},enabled=#{enabled},sort_order=#{sortOrder},version=version+1
-      WHERE kind=#{kind} AND code=#{code} AND version=#{version}
+      WHERE kind=#{kind} AND code=#{code} AND version=#{version} AND deleted_at IS NULL
       """)
   int update(Item item);
+
+  /**
+   * @param kind 字典类型编码
+   * @return 锁定后仍可维护的类型
+   */
+  @Select(
+      "SELECT code,name,description,sort_order,version FROM sys_dictionary_type WHERE code=#{kind} AND deleted_at IS NULL FOR UPDATE")
+  Type lockType(String kind);
+
+  /**
+   * @param kind 类型编码
+   * @param version 原版本
+   * @return 是否成功删除空类型
+   */
+  @Update(
+      """
+    UPDATE sys_dictionary_type SET deleted_at=UTC_TIMESTAMP(6),version=version+1
+    WHERE code=#{kind} AND version=#{version} AND deleted_at IS NULL
+      AND NOT EXISTS(SELECT 1 FROM sys_org_dictionary WHERE kind=#{kind} AND deleted_at IS NULL)
+    """)
+  boolean deleteEmptyType(String kind, long version);
+
+  /**
+   * @param kind 类型编码
+   * @param code 条目编码
+   * @param version 原版本
+   * @return 是否成功删除未引用的条目
+   */
+  @Update(
+      """
+    UPDATE sys_org_dictionary SET enabled=FALSE,deleted_at=UTC_TIMESTAMP(6),version=version+1
+    WHERE kind=#{kind} AND code=#{code} AND version=#{version} AND deleted_at IS NULL
+      AND (#{kind}!='INSTITUTION' OR NOT EXISTS(SELECT 1 FROM sys_institution WHERE type_code=#{code}))
+      AND (#{kind}!='DEPARTMENT' OR NOT EXISTS(SELECT 1 FROM sys_department WHERE type_code=#{code}))
+    """)
+  boolean deleteUnusedItem(String kind, String code, long version);
+
+  /**
+   * @return 与机构、部门写入共用的结构锁版本，避免引用检查和新增组织交错
+   */
+  @Select("SELECT revision FROM org_tree_lock WHERE id=1 FOR UPDATE")
+  long lockStructure();
 }

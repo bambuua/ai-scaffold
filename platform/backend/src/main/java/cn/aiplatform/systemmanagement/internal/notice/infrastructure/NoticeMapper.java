@@ -31,7 +31,7 @@ public interface NoticeMapper {
 
   /** 与 XML 查询共用已发布和指定对象过滤。 */
   String AUDIENCE =
-      "n.status='PUBLISHED' AND (n.audience='ALL' OR EXISTS "
+      "n.deleted_at IS NULL AND n.status='PUBLISHED' AND (n.audience='ALL' OR EXISTS "
           + "(SELECT 1 FROM sys_notice_target t WHERE t.notice_id=n.id AND t.user_id=#{reader.userId}))";
 
   /** 个人读取和写入使用相同时间边界。 */
@@ -59,9 +59,10 @@ public interface NoticeMapper {
   @Update(
       """
       UPDATE sys_notice SET deleted_at=#{now},version=version+1
-      WHERE id=#{id} AND version=#{version} AND status='WITHDRAWN' AND deleted_at IS NULL
+      WHERE id=#{id} AND version=#{version} AND deleted_at IS NULL
+        AND (status IN ('DRAFT','WITHDRAWN') OR (status='PUBLISHED' AND expires_at <= #{now}))
       """)
-  int deleteWithdrawn(String id, long version, LocalDateTime now);
+  int deleteInactive(String id, long version, LocalDateTime now);
 
   /**
    * @param notice 待保存的草稿

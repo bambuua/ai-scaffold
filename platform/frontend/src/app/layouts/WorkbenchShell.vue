@@ -475,6 +475,7 @@ onUnmounted(() => {
       title="全局命令"
       width="min(600px, 94vw)"
       align-center
+      append-to-body
       @opened="commandInput?.focus()"
     >
       <el-input
@@ -505,6 +506,7 @@ onUnmounted(() => {
       title="工作台布局与快捷键"
       width="min(550px, 94vw)"
       align-center
+      append-to-body
     >
       <el-descriptions :column="1" border>
         <el-descriptions-item label="功能导航"

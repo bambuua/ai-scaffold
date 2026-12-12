@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 import { authentication, authOptions, type AuthSummary } from '../api'
 import { write } from '../../../shared/http/client'
 import Reauthentication from './Reauthentication.vue'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 const props = defineProps<{ userId: string }>()
 const summary = ref<AuthSummary>(),
   error = ref(''),
@@ -60,11 +61,11 @@ async function execute() {
 onMounted(load)
 </script>
 <template>
-  <el-card shadow="never" class="credential-card"
-    ><template #header>账户认证</template>
-    <el-alert v-if="error" :title="error" type="error" :closable="false" />
+  <section class="workbench-panel credential-card">
+    <div class="panel-header"><h3>账户认证</h3></div>
+    <StateBanner :message="error" />
     <template v-if="summary"
-      ><el-descriptions :column="1"
+      ><el-descriptions :column="1" border
         ><el-descriptions-item label="本地密码">{{
           summary.passwordState === 'READY'
             ? '已设置'
@@ -79,6 +80,7 @@ onMounted(load)
           summary.binding ? `${summary.binding.subject} · ${summary.binding.state}` : '未绑定'
         }}</el-descriptions-item></el-descriptions
       >
+      <div class="credential-actions">
       <el-button
         v-action="'auth.password.issue'"
         :loading="busy"
@@ -101,14 +103,14 @@ onMounted(load)
         @click="action = 'REVOKE'"
         >撤销企业绑定</el-button
       >
+      </div>
     </template>
     <template v-if="link"
-      ><el-alert
-        title="设置链接仅本次展示，请经可信渠道交付；关闭详情后无法找回。"
+      ><StateBanner
         type="warning"
-        :closable="false"
+        message="设置链接仅本次展示，请经可信渠道交付；关闭详情后无法找回。"
       />
-      <p class="one-time-link">{{ link }}</p>
+      <p class="one-time-link"><code class="code-pill">{{ link }}</code></p>
       <p>过期时间：{{ displayTime(expiresAt) }}</p>
       <el-button @click="link = ''">已交付，隐藏链接</el-button></template
     >
@@ -145,5 +147,25 @@ onMounted(load)
       ></el-dialog
     >
     <Reauthentication v-if="confirming" @confirmed="execute" @close="confirming = false" />
-  </el-card>
+  </section>
 </template>
+
+<style scoped>
+.credential-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.credential-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.credential-actions .el-button + .el-button {
+  margin-left: 0;
+}
+.one-time-link {
+  margin: 0;
+  word-break: break-all;
+}
+</style>

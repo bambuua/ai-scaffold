@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import PageTitleBar from '../../../shared/ui/PageTitleBar.vue'
-import { displayTime } from '../../../shared/time'
 import { computed, ref, watch } from 'vue'
 import { Bell, Document, Download } from '@element-plus/icons-vue'
 import { useRoute } from 'vue-router'
+import PageTitleBar from '../../../shared/ui/PageTitleBar.vue'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
+import { displayTime } from '../../../shared/time'
 import { download, request, write } from '../../../shared/http/client'
 import { noticeDetails, noticeList, type Notice, type NoticeDetails } from '../api/system'
 import NoticeContent from './NoticeContent.vue'
@@ -99,9 +100,13 @@ watch(
   { immediate: true },
 )
 </script>
+
 <template>
-  <section>
-    <PageTitleBar title="站内通知" />
+  <section class="page-content">
+    <PageTitleBar
+      title="站内通知"
+      subtitle="查看平台发布的系统公告与个人定向通知，支持附件下载与已读确认"
+    />
     <div class="workbench-panel">
       <div class="workbench-filters">
         <el-select v-model="unreadOnly" class="workbench-select" aria-label="通知已读状态">
@@ -109,23 +114,31 @@ watch(
           <el-option :label="'仅显示未读（' + unread + '）'" value="unread" />
         </el-select>
       </div>
-      <el-alert v-if="error" :title="error" type="error" :closable="false" />
-      <el-button v-if="error" @click="load">重试</el-button>
-      <el-table max-height="var(--ui-list-max-height)" :data="rows" row-key="id" empty-text="暂无通知">
-        <el-table-column prop="title" label="标题" />
-        <el-table-column label="发布时间"
-          ><template #default="{ row }">{{
-            displayTime(row.publishedAt)
-          }}</template></el-table-column
-        >
-        <el-table-column label="状态"
-          ><template #default="{ row }">{{ row.read ? '已读' : '未读' }}</template></el-table-column
-        >
-        <el-table-column label="操作"
-          ><template #default="{ row }"
-            ><el-button link type="primary" @click="view(row.id)">查看</el-button></template
-          ></el-table-column
-        >
+      <StateBanner :message="error" show-retry @retry="load" />
+      <el-table
+        max-height="var(--ui-list-max-height)"
+        :data="rows"
+        row-key="id"
+        empty-text="暂无通知"
+      >
+        <el-table-column prop="title" label="标题" min-width="220" show-overflow-tooltip />
+        <el-table-column label="发布时间" width="180">
+          <template #default="{ row }">
+            <span class="tabular-num">{{ displayTime(row.publishedAt) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="100">
+          <template #default="{ row }">
+            <el-tag :type="row.read ? 'info' : 'primary'" effect="plain">
+              {{ row.read ? '已读' : '未读' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="90" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="view(row.id)">查看</el-button>
+          </template>
+        </el-table-column>
       </el-table>
       <el-pagination
         v-model:current-page="page"
@@ -134,6 +147,7 @@ watch(
         layout="total, prev, pager, next"
       />
     </div>
+
     <el-dialog v-model="dialog" :title="details?.notice.title" width="min(640px, 94vw)">
       <template #header="{ titleId }">
         <div v-if="details" class="notice-heading">
@@ -144,13 +158,14 @@ watch(
             <span class="notice-category">站内通知</span>
             <h2 :id="titleId">{{ details.notice.title }}</h2>
             <div class="notice-meta">
-              <span v-if="details.notice.publishedAt"
+              <span v-if="details.notice.publishedAt" class="tabular-num"
                 >发布于 {{ displayTime(details.notice.publishedAt) }}</span
               >
               <el-tag
                 v-if="readState !== undefined"
                 :type="readState ? 'info' : 'primary'"
                 size="small"
+                effect="plain"
               >
                 {{ readState ? '已读' : '未读' }}
               </el-tag>
@@ -159,7 +174,7 @@ watch(
         </div>
       </template>
       <article v-if="details" class="notice-article">
-        <el-alert v-if="detailError" :title="detailError" type="error" :closable="false" />
+        <StateBanner :message="detailError" />
         <div class="notice-body">
           <NoticeContent
             :content="details.notice"

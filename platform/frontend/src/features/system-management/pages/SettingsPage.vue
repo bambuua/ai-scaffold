@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import PageTitleBar from '../../../shared/ui/PageTitleBar.vue'
-import { displayTime } from '../../../shared/time'
 import { onMounted, ref } from 'vue'
+import PageTitleBar from '../../../shared/ui/PageTitleBar.vue'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
+import { displayTime } from '../../../shared/time'
 import { request, write } from '../../../shared/http/client'
 import { canApi } from '../../authorization/composables/useAccess'
 import BrandSettings from '../components/BrandSettings.vue'
@@ -73,23 +74,42 @@ onMounted(load)
 </script>
 
 <template>
-  <section>
-    <PageTitleBar title="系统配置" />
+  <section class="page-content">
+    <PageTitleBar
+      title="系统配置"
+      subtitle="管理平台全局运行参数与品牌展示资源，所有变更自动记录审计原因"
+    />
     <div class="workbench-panel">
-      <el-alert v-if="error" :title="error" type="error" :closable="false" />
-      <el-button v-if="error" @click="load">重试</el-button>
+      <div class="settings-section-head">
+        <h2>基础参数配置</h2>
+      </div>
+      <StateBanner :message="error" show-retry @retry="load" />
       <el-table max-height="var(--ui-list-max-height)" :data="rows" row-key="key">
-        <el-table-column prop="label" label="配置项" />
-        <el-table-column prop="module" label="所属模块" />
-        <el-table-column prop="description" label="用途" />
-        <el-table-column prop="effectiveWhen" label="生效时点" />
-        <el-table-column prop="value" label="当前值" />
-        <el-table-column prop="defaultValue" label="默认值" />
-        <el-table-column label="更新时间"
-          ><template #default="{ row }">{{ displayTime(row.updatedAt) }}</template></el-table-column
-        >
-        <el-table-column prop="updatedBy" label="更新主体" />
-        <el-table-column label="操作" width="210">
+        <el-table-column prop="label" label="配置项" min-width="140" />
+        <el-table-column prop="module" label="所属模块" width="120">
+          <template #default="{ row }">
+            <el-tag type="info" effect="plain">{{ row.module }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="description" label="用途" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="effectiveWhen" label="生效时点" width="120" />
+        <el-table-column prop="value" label="当前值" min-width="140">
+          <template #default="{ row }">
+            <span class="code-pill">{{ row.value || '—' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="defaultValue" label="默认值" min-width="130">
+          <template #default="{ row }">
+            <span class="muted">{{ row.defaultValue || '—' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="更新时间" min-width="165">
+          <template #default="{ row }">
+            <span class="tabular-num">{{ displayTime(row.updatedAt) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="updatedBy" label="更新主体" width="120" />
+        <el-table-column label="操作" width="180" fixed="right">
           <template #default="{ row }">
             <el-button
               v-if="canApi('PATCH', '/api/v1/settings/{key}')"
@@ -108,6 +128,7 @@ onMounted(load)
         </el-table-column>
       </el-table>
     </div>
+
     <el-dialog
       :model-value="!!edit"
       :title="reset ? '恢复默认值' : '编辑配置'"
@@ -118,9 +139,11 @@ onMounted(load)
         }
       "
     >
-      <el-alert v-if="saveError" :title="saveError" type="error" :closable="false" />
+      <StateBanner :message="saveError" />
       <el-form label-position="top" @submit.prevent="save">
-        <p>{{ edit?.label }}，现值：{{ edit?.value || '空' }}</p>
+        <p class="muted" style="margin-top: 0">
+          {{ edit?.label }}，现值：<span class="code-pill">{{ edit?.value || '空' }}</span>
+        </p>
         <el-form-item :label="reset ? '恢复为' : '新值'" :required="edit?.key === 'platform.name'">
           <el-input
             v-model="value"
@@ -144,3 +167,17 @@ onMounted(load)
     <BrandSettings />
   </section>
 </template>
+
+<style scoped>
+.settings-section-head {
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--weak-border);
+}
+.settings-section-head h2 {
+  margin: 0;
+  font-size: var(--ui-section-title-size);
+  font-weight: 650;
+  color: var(--text);
+}
+</style>

@@ -31,17 +31,16 @@ public record DataScopeRule(
         invalid();
       }
     } else if (!anchorId.isEmpty()) invalid();
-    if (resourceType == ResourceType.INSTITUTION
-            && (scopeKind == ScopeKind.OWN_DEPARTMENT || scopeKind == ScopeKind.DEPARTMENT)
-        || scopeKind == ScopeKind.SELF && resourceType != ResourceType.USER
-        || scopeKind == ScopeKind.INSTANCE && resourceType != ResourceType.USER
-        || includeDescendants && (scopeKind == ScopeKind.SELF || scopeKind == ScopeKind.INSTANCE))
+    if (includeDescendants && (scopeKind == ScopeKind.SELF || scopeKind == ScopeKind.INSTANCE))
       invalid();
   }
 
   private static void invalid() {
     throw new BusinessException(CommonCode.VALIDATION_ERROR, "资源类型、范围来源或锚点不匹配");
   }
+
+  /** 每角色常规规则上限，开放读取按类型独立存储。 */
+  public static final int MAX_RULES = 200;
 
   /** 已设计的数据范围资源，具体接口仅在接入后可调用。 */
   public enum ResourceType {

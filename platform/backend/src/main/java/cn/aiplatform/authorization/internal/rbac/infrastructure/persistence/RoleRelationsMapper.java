@@ -19,9 +19,15 @@ public interface RoleRelationsMapper {
   void deleteOpenScopes(@Param("id") String id);
 
   /**
-   * 角色退役时清除数据范围。
+   * 角色退役时清除实例授权。
    *
    * @param id 角色ID
+   */
+  @Delete("DELETE FROM sys_resource_grant WHERE subject_type='ROLE' AND subject_id=#{id}")
+  void deleteResourceGrants(@Param("id") String id);
+
+  /**
+   * @param id 退役角色标识
    */
   @Delete("DELETE FROM sys_role_data_scope WHERE role_id=#{id}")
   void deleteDataScopes(@Param("id") String id);

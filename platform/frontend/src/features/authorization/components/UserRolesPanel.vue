@@ -5,6 +5,7 @@ import { userRoles, rolePage, saveUserRoles } from '../role-api'
 import type { Role } from '../role-types'
 import { canApi } from '../composables/useAccess'
 import UserPermissionSources from './UserPermissionSources.vue'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 const props = defineProps<{ userId: string }>()
 const selected = ref<string[]>([]),
   current = ref<Role[]>([]),
@@ -89,8 +90,7 @@ onMounted(load)
 <template>
   <section class="user-roles" v-loading="busy">
     <h3>用户角色</h3>
-    <el-button v-if="error" text @click="load">重新加载角色（替换未提交选择）</el-button>
-    <el-alert v-if="error" :title="error" type="error" :closable="false" /><el-empty
+    <StateBanner :message="error" show-retry retry-label="重新加载角色（替换未提交选择）" @retry="load" /><el-empty
       v-if="!current.length"
       description="尚未授予角色，普通登录只具备本人账户能力"
     />
@@ -159,8 +159,9 @@ onMounted(load)
 .user-roles {
   margin: 24px 0;
   padding: 20px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--workbench-radius);
+  background: var(--workbench-surface);
 }
 .role-tags {
   display: flex;

@@ -4,6 +4,7 @@ import { pageActions, setActionPresentation, menuReferences } from '../catalog-a
 import type { Role } from '../role-types'
 import type { MenuNode } from '../types'
 import { can } from '../composables/useAccess'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 const props = defineProps<{ pageId: string }>(),
   emit = defineEmits<{ changed: [] }>()
 const page = ref<MenuNode>(),
@@ -74,15 +75,11 @@ onMounted(() => {
 <template>
   <section v-loading="busy">
     <h3>{{ page?.name }} · 操作展示</h3>
-    <el-alert
-      title="按钮由已发布功能自动登记。隐藏只影响界面展示；撤销业务操作请到角色权限。"
+    <StateBanner
       type="info"
-      :closable="false"
-    /><el-alert v-if="error" :title="error" type="error" :closable="false" role="alert" /><el-button
-      v-if="error"
-      @click="load"
-      >刷新操作展示</el-button
-    >
+      message="按钮由已发布功能自动登记。隐藏只影响界面展示；撤销业务操作请到角色权限。"
+    />
+    <StateBanner :message="error" show-retry retry-label="刷新操作展示" @retry="load" />
     <el-table :data="rows" row-key="id" empty-text="当前页面没有已发布按钮"
       ><el-table-column prop="name" label="界面操作" min-width="130" /><el-table-column
         label="展示状态"
@@ -137,7 +134,7 @@ onMounted(() => {
             :maxlength="200"
             show-word-limit
             placeholder="请填写2—200字的变更原因" /></el-form-item></el-form
-      ><el-alert v-if="error" :title="error" role="alert" type="error" :closable="false" /><template
+      ><StateBanner :message="error" /><template
         #footer
         ><el-button :disabled="saving" @click="target = undefined">取消</el-button
         ><el-button type="primary" :loading="saving" @click="save">确认调整</el-button></template

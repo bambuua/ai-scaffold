@@ -5,6 +5,8 @@ import { createMenu, editMenu } from '../api'
 import type { MenuNode, MenuType } from '../types'
 import { routePages } from '../../../app/pageRegistry'
 import MenuParentSelect from './MenuParentSelect.vue'
+import MenuIconPicker from './MenuIconPicker.vue'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 const props = defineProps<{ node?: MenuNode; parentId: string | null; initialType?: MenuType }>()
 const emit = defineEmits<{ saved: []; cancel: [] }>()
 const form = reactive({
@@ -138,14 +140,9 @@ async function save() {
         标识须与前端操作控件一致。仅新增记录不会凭空生成页面上的业务按钮；关联接口在保存后单独维护。
       </p>
     </el-form-item>
-    <el-form-item v-if="form.type !== 'BUTTON'" label="图标"
-      ><el-select v-model="form.iconKey" clearable placeholder="可选"
-        ><el-option
-          v-for="icon in ['User', 'OfficeBuilding', 'Menu', 'Setting', 'Lock', 'Monitor', 'Folder']"
-          :key="icon"
-          :value="icon"
-          :label="icon" /></el-select
-    ></el-form-item>
+    <el-form-item v-if="form.type !== 'BUTTON'" label="图标">
+      <MenuIconPicker v-model="form.iconKey" placeholder="可选，搜索或选择菜单图标" />
+    </el-form-item>
     <el-form-item label="排序"
       ><el-input-number v-model="form.sortOrder" :min="0" :max="99999"
     /></el-form-item>
@@ -166,7 +163,7 @@ async function save() {
         show-word-limit
         placeholder="可选，说明用途"
     /></el-form-item>
-    <el-alert v-if="error" :title="error" type="error" :closable="false" />
+    <StateBanner :message="error" />
     <el-button @click="emit('cancel')" :disabled="busy">取消</el-button
     ><el-button type="primary" native-type="submit" :loading="busy">保存菜单</el-button>
   </el-form>

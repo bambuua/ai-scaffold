@@ -3,14 +3,24 @@ import { computed, ref, watch } from 'vue'
 import { options, organizationById } from '../api/organization'
 import type { Kind, Organization } from '../types/organization'
 const props = defineProps<{
-  modelValue: string | null
+  modelValue?: string | null
+  selectedIds?: string[]
   kind: Kind
   institutionId?: string
   excludeId?: string
   disabled?: boolean
   placeholder?: string
 }>()
-const emit = defineEmits<{ 'update:modelValue': [value: string | null] }>()
+const emit = defineEmits<{
+  'update:modelValue': [value: string | null]
+  selectedNodes: [items: Organization[]]
+  'update:selectedIds': [value: string[]]
+}>()
+const pickedIds = computed(() => props.selectedIds ?? (props.modelValue ? [props.modelValue] : []))
+function select(value: string | string[] | undefined) {
+  if (props.selectedIds !== undefined) emit('update:selectedIds', Array.isArray(value) ? value : [])
+  else emit('update:modelValue', typeof value === 'string' ? value || null : null)
+}
 interface TreeOption extends Organization {
   label: string
   disabled: boolean
@@ -91,7 +101,9 @@ async function search(value: string, append = false) {
       if (current !== sequence) return
       roots.forEach((item) => cache.value.set(item.id, item))
       data.value = roots
-      expanded.value = cache.value.get(props.modelValue || '')?.path.slice(0, -1) || []
+      expanded.value = [
+        ...new Set(pickedIds.value.flatMap((id) => cache.value.get(id)?.path.slice(0, -1) || [])),
+      ]
       hasMore.value = false
       return
     }
@@ -161,18 +173,21 @@ watch(
 )
 /** 当前值可能不在首层，单独补齐标签及默认展开路径，禁止自动更改用户选择。 */
 watch(
-  () => [props.kind, props.institutionId, props.modelValue] as const,
+  () => [props.kind, props.institutionId, pickedIds.value] as const,
   async () => {
-    const epoch = context.value,
-      id = props.modelValue
-    if (!id) return
+    const epoch = context.value
+    const ids = pickedIds.value
+    if (!ids.length) return
     try {
-      const item = cache.value.get(id) || (await organizationById(props.kind, id))
-      if (epoch !== context.value || id !== props.modelValue) return
-      cache.value.set(item.id, item)
-      expanded.value = item.path.slice(0, -1)
+      const items = await Promise.all(
+        ids.map((id) => cache.value.get(id) || organizationById(props.kind, id)),
+      )
+      if (epoch !== context.value || ids !== pickedIds.value) return
+      items.forEach((item) => cache.value.set(item.id, item))
+      emit('selectedNodes', items)
+      expanded.value = [...new Set(items.flatMap((item) => item.path.slice(0, -1)))]
     } catch (e) {
-      if (epoch === context.value && id === props.modelValue)
+      if (epoch === context.value && ids === pickedIds.value)
         error.value = e instanceof Error ? e.message : '已选节点加载失败'
     }
   },
@@ -183,7 +198,11 @@ watch(
   <div class="selector">
     <el-tree-select
       :key="context"
-      :model-value="modelValue"
+      :model-value="selectedIds ?? modelValue"
+      :multiple="selectedIds !== undefined"
+      :show-checkbox="selectedIds !== undefined"
+      collapse-tags
+      collapse-tags-tooltip
       :disabled="disabled"
       node-key="id"
       :data="data"
@@ -200,15 +219,22 @@ watch(
       :loading="loading"
       :debounce="250"
       :placeholder="placeholder || '请选择上级，留空为顶级'"
-      @update:model-value="(value: string) => emit('update:modelValue', value || null)"
+      @update:model-value="select"
     >
       <template #default="{ data: node }">
-        <span
-          ><span>{{ node.name }}</span>
-          <small class="muted"
-            >{{ node.code }}{{ node.status !== 'ACTIVE' ? ' · 停用' : '' }}</small
-          ></span
-        >
+        <span class="org-select-node" :class="{ 'is-disabled': node.disabled }">
+          <span class="org-select-main">
+            <span
+              class="org-select-dot"
+              :class="node.status === 'ACTIVE' ? 'is-active' : 'is-inactive'"
+            />
+            <span class="org-select-name">{{ node.name }}</span>
+          </span>
+          <span class="org-select-meta">
+            <code class="code-pill org-select-code">{{ node.code }}</code>
+            <span v-if="node.status !== 'ACTIVE'" class="org-select-stopped">停用</span>
+          </span>
+        </span>
       </template>
       <template #footer
         ><el-button v-if="hasMore" text :loading="loading" @click="search(keyword, true)"
@@ -219,3 +245,66 @@ watch(
     <small v-if="error" role="alert" class="field-error">{{ error }}</small>
   </div>
 </template>
+
+<style scoped>
+.selector {
+  width: 100%;
+  min-width: 0;
+}
+.selector :deep(.el-select) {
+  width: 100%;
+}
+.org-select-node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.org-select-node.is-disabled {
+  opacity: 0.6;
+}
+.org-select-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.org-select-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+.org-select-dot.is-active {
+  background: var(--status-online);
+}
+.org-select-dot.is-inactive {
+  background: var(--placeholder);
+}
+.org-select-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.org-select-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.org-select-code {
+  font-size: 11px;
+}
+.org-select-stopped {
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-text);
+  border: 1px solid var(--badge-neutral-border);
+}
+</style>

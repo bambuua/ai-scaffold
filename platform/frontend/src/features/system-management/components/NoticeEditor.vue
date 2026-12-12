@@ -91,6 +91,7 @@ const editor = useEditor({
   onUpdate: ({ editor: value }) => emitContent(value),
   onCreate: ({ editor: value }) => emitContent(value),
 })
+
 function emitContent(value: Pick<Editor, 'getText' | 'getHTML'>) {
   const text = value.getText()
   emit(
@@ -103,6 +104,7 @@ function emitContent(value: Pick<Editor, 'getText' | 'getHTML'>) {
         }),
   )
 }
+
 watch(
   () => props.disabled,
   (disabled) => editor.value?.setEditable(!disabled),
@@ -117,6 +119,7 @@ function link() {
   linkError.value = ''
   linkOpen.value = true
 }
+
 function saveLink() {
   const value = linkValue.value.trim()
   if (value && !isWebAddress(value)) {
@@ -141,17 +144,21 @@ function openImage() {
   uploadKey = window.crypto.randomUUID()
   imageOpen.value = true
 }
+
 function setImageFile(file?: File) {
   imageFile.value = file
   uploadKey = window.crypto.randomUUID()
   if (file) imageAlt.value = file.name.slice(0, 180)
 }
+
 function addressChanged() {
   uploadKey = window.crypto.randomUUID()
 }
+
 function pickImage(event: Event) {
   if (event.target instanceof window.HTMLInputElement) setImageFile(event.target.files?.[0])
 }
+
 async function loadImages() {
   try {
     const result = await fileList(false, imagePage.value, { status: 'READY' })
@@ -163,6 +170,7 @@ async function loadImages() {
     imageError.value = (error as Error).message
   }
 }
+
 watch([imageMode, imagePage], () => {
   if (imageMode.value === 'existing') void loadImages()
 })
@@ -209,71 +217,102 @@ async function insertImage() {
 <template>
   <div v-if="editor" class="notice-editor">
     <div class="editor-tools" role="group" aria-label="正文格式">
-      <el-button
-        :disabled="disabled"
-        :aria-pressed="editor.isActive('heading', { level: 2 })"
-        @click="editor.chain().focus().toggleHeading({ level: 2 }).run()"
-        >二级标题</el-button
-      >
-      <el-button
-        :disabled="disabled"
-        :aria-pressed="editor.isActive('heading', { level: 3 })"
-        @click="editor.chain().focus().toggleHeading({ level: 3 }).run()"
-        >三级标题</el-button
-      >
-      <el-button :disabled="disabled" @click="editor.chain().focus().setParagraph().run()"
-        >段落</el-button
-      >
-      <el-button
-        :disabled="disabled"
-        :aria-pressed="editor.isActive('bold')"
-        @click="editor.chain().focus().toggleBold().run()"
-        >加粗</el-button
-      >
-      <el-button
-        :disabled="disabled"
-        :aria-pressed="editor.isActive('italic')"
-        @click="editor.chain().focus().toggleItalic().run()"
-        >斜体</el-button
-      >
-      <el-button
-        :disabled="disabled"
-        :aria-pressed="editor.isActive('underline')"
-        @click="editor.chain().focus().toggleUnderline().run()"
-        >下划线</el-button
-      >
-      <el-button
-        :disabled="disabled"
-        :aria-pressed="editor.isActive('bulletList')"
-        @click="editor.chain().focus().toggleBulletList().run()"
-        >无序列表</el-button
-      >
-      <el-button
-        :disabled="disabled"
-        :aria-pressed="editor.isActive('orderedList')"
-        @click="editor.chain().focus().toggleOrderedList().run()"
-        >有序列表</el-button
-      >
-      <el-button
-        :disabled="disabled"
-        :aria-pressed="editor.isActive('blockquote')"
-        @click="editor.chain().focus().toggleBlockquote().run()"
-        >引用</el-button
-      >
-      <el-button :disabled="disabled" @mousedown.prevent @click="link">链接</el-button>
-      <el-button :disabled="disabled" @mousedown.prevent @click="openImage">插入图片</el-button>
-      <el-button
-        :disabled="disabled || !editor.can().undo()"
-        @click="editor.chain().focus().undo().run()"
-        >撤销</el-button
-      >
-      <el-button
-        :disabled="disabled || !editor.can().redo()"
-        @click="editor.chain().focus().redo().run()"
-        >重做</el-button
-      >
+      <div class="tool-group">
+        <el-button
+          size="small"
+          :disabled="disabled"
+          :aria-pressed="editor.isActive('heading', { level: 2 })"
+          @click="editor.chain().focus().toggleHeading({ level: 2 }).run()"
+          >二级标题</el-button
+        >
+        <el-button
+          size="small"
+          :disabled="disabled"
+          :aria-pressed="editor.isActive('heading', { level: 3 })"
+          @click="editor.chain().focus().toggleHeading({ level: 3 }).run()"
+          >三级标题</el-button
+        >
+        <el-button
+          size="small"
+          :disabled="disabled"
+          @click="editor.chain().focus().setParagraph().run()"
+          >段落</el-button
+        >
+      </div>
+      <span class="tool-divider" aria-hidden="true" />
+      <div class="tool-group">
+        <el-button
+          size="small"
+          :disabled="disabled"
+          :aria-pressed="editor.isActive('bold')"
+          @click="editor.chain().focus().toggleBold().run()"
+          >加粗</el-button
+        >
+        <el-button
+          size="small"
+          :disabled="disabled"
+          :aria-pressed="editor.isActive('italic')"
+          @click="editor.chain().focus().toggleItalic().run()"
+          >斜体</el-button
+        >
+        <el-button
+          size="small"
+          :disabled="disabled"
+          :aria-pressed="editor.isActive('underline')"
+          @click="editor.chain().focus().toggleUnderline().run()"
+          >下划线</el-button
+        >
+      </div>
+      <span class="tool-divider" aria-hidden="true" />
+      <div class="tool-group">
+        <el-button
+          size="small"
+          :disabled="disabled"
+          :aria-pressed="editor.isActive('bulletList')"
+          @click="editor.chain().focus().toggleBulletList().run()"
+          >无序列表</el-button
+        >
+        <el-button
+          size="small"
+          :disabled="disabled"
+          :aria-pressed="editor.isActive('orderedList')"
+          @click="editor.chain().focus().toggleOrderedList().run()"
+          >有序列表</el-button
+        >
+        <el-button
+          size="small"
+          :disabled="disabled"
+          :aria-pressed="editor.isActive('blockquote')"
+          @click="editor.chain().focus().toggleBlockquote().run()"
+          >引用</el-button
+        >
+      </div>
+      <span class="tool-divider" aria-hidden="true" />
+      <div class="tool-group">
+        <el-button size="small" :disabled="disabled" @mousedown.prevent @click="link">链接</el-button>
+        <el-button size="small" :disabled="disabled" @mousedown.prevent @click="openImage"
+          >插入图片</el-button
+        >
+      </div>
+      <span class="tool-divider" aria-hidden="true" />
+      <div class="tool-group">
+        <el-button
+          size="small"
+          :disabled="disabled || !editor.can().undo()"
+          @click="editor.chain().focus().undo().run()"
+          >撤销</el-button
+        >
+        <el-button
+          size="small"
+          :disabled="disabled || !editor.can().redo()"
+          @click="editor.chain().focus().redo().run()"
+          >重做</el-button
+        >
+      </div>
     </div>
+
     <EditorContent :editor="editor" class="notice-format" />
+
     <el-dialog v-model="linkOpen" title="编辑链接" width="min(460px, 94vw)" append-to-body>
       <el-form label-position="top" @submit.prevent="saveLink">
         <el-form-item label="链接地址" :error="linkError">
@@ -286,6 +325,7 @@ async function insertImage() {
         <el-button type="primary" @click="saveLink">保存链接</el-button>
       </template>
     </el-dialog>
+
     <el-dialog
       v-model="imageOpen"
       title="插入图片"
@@ -316,7 +356,7 @@ async function insertImage() {
           <el-input v-model="imageAddress" type="textarea" :rows="2" @input="addressChanged" />
         </el-form-item>
         <el-form-item v-else label="我的图片">
-          <el-select v-model="selectedImage" filterable>
+          <el-select v-model="selectedImage" filterable style="width: 100%">
             <el-option v-for="file in images" :key="file.id" :label="file.name" :value="file.id" />
           </el-select>
           <el-pagination
@@ -344,38 +384,81 @@ async function insertImage() {
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--workbench-radius);
+  background: var(--workbench-surface);
+  overflow: hidden;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.notice-editor:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus);
 }
 .editor-tools {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--weak-border);
+  background: var(--canvas);
+}
+.tool-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
-  padding: 8px;
-  border-bottom: 1px solid var(--border);
-  background: var(--workbench-subtle);
+}
+.tool-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
 }
 .editor-tools .el-button {
   margin: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+.editor-tools .el-button:hover:not(:disabled) {
+  background: var(--workbench-subtle);
+  color: var(--text);
 }
 .editor-tools [aria-pressed='true'] {
   background: var(--workbench-selected);
-  color: var(--el-color-primary);
+  color: var(--primary);
+  border-color: var(--badge-brand-border);
+  font-weight: 600;
 }
-.notice-editor > .notice-format {
-  block-size: 160px;
-  min-block-size: 110px;
-  max-block-size: min(45dvh, 420px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  resize: vertical;
-  background: var(--workbench-surface);
-  border-radius: 0 0 var(--workbench-radius) var(--workbench-radius);
+.notice-format :deep(.ProseMirror) {
+  min-height: 220px;
+  padding: 14px 16px;
+  outline: none;
+  color: var(--text);
+  line-height: 1.7;
 }
-.notice-format :deep(.tiptap) {
-  min-block-size: 100%;
-  padding: 8px 12px;
-  cursor: text;
+.notice-format :deep(.ProseMirror h2) {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 14px 0 8px;
 }
-.notice-format :deep(.tiptap:focus-visible) {
-  outline-offset: -3px;
+.notice-format :deep(.ProseMirror h3) {
+  font-size: 15px;
+  font-weight: 650;
+  margin: 12px 0 6px;
+}
+.notice-format :deep(.ProseMirror blockquote) {
+  margin: 10px 0;
+  padding: 6px 14px;
+  border-left: 3px solid var(--primary);
+  background: var(--canvas);
+  color: var(--muted);
+  border-radius: 0 6px 6px 0;
+}
+.notice-format :deep(.ProseMirror img) {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--weak-border);
+  margin: 8px 0;
 }
 </style>

@@ -121,7 +121,7 @@ public class Notices {
   }
 
   /**
-   * @param id 已撤回通知标识
+   * @param id 非发布中通知标识
    * @param version 客户端原版本
    * @param reason 删除原因
    */
@@ -131,8 +131,13 @@ public class Notices {
     if (reason == null || reason.isBlank() || reason.strip().length() > 200)
       invalid("请填写1—200字删除原因");
     var notice = required(store.lock(id));
-    ensureVersionAndStatus(notice, version, Status.WITHDRAWN);
-    if (!store.deleteWithdrawn(id, version, LocalDateTime.now(clock))) conflict();
+    if (notice.version() != version) conflict();
+    // 过期是发布时间窗口的派生状态，服务端与条件更新使用同一个时刻。
+    var now = LocalDateTime.now(clock);
+    if (notice.status() == Status.PUBLISHED
+        && (notice.expiresAt() == null || notice.expiresAt().isAfter(now)))
+      throw new BusinessException(CommonCode.DATA_CONFLICT, "通知仍在发布中，请先撤回再删除");
+    if (!store.deleteInactive(id, version, now)) conflict();
     int released = files.releaseNoticeAttachments(id);
     audit.record(
         AuditEvent.success(

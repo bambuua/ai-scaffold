@@ -1,16 +1,4 @@
-/* 三栏工作台的画布、密度和主题以完整评审稿为基准。 */
-html.dark {
-  --canvas: #1c1c1e;
-  --text: #f5f5f7;
-  --muted: #b5b5bd;
-  --border: #404044;
-  --workbench-surface: #252528;
-  --workbench-subtle: #333338;
-  --workbench-selected: #143451;
-  --primary: #78b8ff;
-  --el-color-primary: var(--primary);
-  --el-text-color-primary: var(--text);
-}
+/* 三栏工作台壳层、表格、树控件、分段控件与弹层（精密开发者平台风：方案 A）。 */
 .reference-shell.app-shell {
   --navigation-width: 240px;
   grid-template:
@@ -23,8 +11,10 @@ html.dark {
   font-size: var(--ui-text-size);
 }
 .reference-shell.nav-compact {
-  --navigation-width: 56px;
+  --navigation-width: 60px;
 }
+
+/* 顶部工作台导航栏（精确保留 E2E 36px/44px 按钮几何规范） */
 .reference-topbar.topbar {
   --topbar-control-size: var(--workbench-control-height);
   --topbar-icon-size: 16px;
@@ -33,7 +23,8 @@ html.dark {
   padding-inline: 16px;
   gap: 12px;
   background: var(--workbench-material);
-  backdrop-filter: saturate(140%) blur(16px);
+  backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid var(--border);
   z-index: 4;
 }
 .reference-brand,
@@ -50,6 +41,9 @@ html.dark {
 .reference-brand strong,
 .inspector-heading strong {
   color: var(--text);
+  font-weight: 650;
+  font-size: 14.5px;
+  letter-spacing: -0.015em;
 }
 .reference-brand strong,
 .reference-breadcrumb,
@@ -59,27 +53,39 @@ html.dark {
   white-space: nowrap;
 }
 .reference-brand .brand-symbol {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   font-size: 14px;
   flex: none;
 }
 .reference-breadcrumb {
-  padding-left: 4px;
+  padding-left: 6px;
+  color: var(--placeholder);
+  font-size: 13px;
+}
+.reference-breadcrumb b {
+  color: var(--text);
+  font-weight: 600;
 }
 .reference-actions {
   flex: none;
-  gap: 4px;
+  gap: 6px;
 }
 .reference-search {
   flex: 0 1 320px;
-  padding: 3px 8px;
+  padding: 0 10px;
   justify-content: space-between;
   background: var(--workbench-subtle);
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   border-radius: var(--ui-control-radius);
-  color: var(--muted);
+  color: var(--placeholder);
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+.reference-search:hover {
+  border-color: var(--primary);
+  background: var(--workbench-surface);
+  color: var(--text);
 }
 .reference-topbar :is(.shell-icon, .shell-account, .reference-search, .environment-trigger) {
   height: var(--topbar-control-size);
@@ -104,18 +110,25 @@ html.dark {
   line-height: 1;
 }
 .reference-topbar .shell-account .avatar {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   flex: none;
 }
 .reference-search span {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  font-size: 13px;
 }
 .reference-search kbd {
   white-space: nowrap;
   font-size: 11px;
+  font-family: var(--ui-mono-family);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--workbench-surface);
+  border: 1px solid var(--border);
+  color: var(--placeholder);
 }
 .shell-icon,
 .shell-account {
@@ -124,11 +137,12 @@ html.dark {
   justify-content: center;
   min-width: 28px;
   min-height: 28px;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
+  background: var(--workbench-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--ui-control-radius);
   color: var(--muted);
-  padding: 4px 6px;
+  padding: 4px 10px;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 .shell-icon .el-icon {
   font-size: 16px;
@@ -136,39 +150,54 @@ html.dark {
 .shell-icon:hover,
 .shell-account:hover {
   background: var(--workbench-subtle);
+  border-color: var(--badge-brand-border);
+  color: var(--text);
 }
 .reference-actions .mobile-search,
 .mobile-navigation-mask {
   display: none;
 }
+
+/* 左侧轻盈导航栏（对齐方案 A #fcfcfd / #0e1525） */
 .reference-sidebar.sidebar {
   grid-column: 1;
   grid-row: 2;
   position: static;
-  padding: 12px;
+  padding: 12px 10px;
   min-height: 0;
   height: auto;
   overflow: auto;
   overscroll-behavior: contain;
   border-right: 1px solid var(--border);
-  background: var(--workbench-surface);
+  background: var(--sidebar-bg);
+  color: var(--text);
 }
 .reference-sidebar .nav-group-toggle,
 .reference-sidebar .nav-item {
-  min-height: 40px;
+  min-height: 36px;
   border-radius: var(--ui-control-radius);
-  padding: 8px;
+  padding: 6px 10px;
   color: var(--muted);
+  margin-block: 1px;
+}
+.reference-sidebar .nav-group-toggle {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--placeholder);
+  margin-top: 8px;
 }
 .reference-sidebar .nav-item:hover,
 .reference-sidebar .nav-group-toggle:hover {
   background: var(--workbench-subtle);
+  color: var(--text);
 }
 .reference-sidebar .nav-item.active {
-  color: var(--el-color-primary);
+  color: var(--primary);
   background: var(--workbench-selected);
-  box-shadow: none;
-  font-weight: 650;
+  box-shadow: inset 3px 0 0 var(--primary);
+  font-weight: 600;
 }
 .nav-compact .reference-sidebar .nav-children {
   padding-left: 0;
@@ -179,6 +208,8 @@ html.dark {
 .nav-compact .reference-sidebar .nav-item span {
   display: none;
 }
+
+/* 主工作区画布 */
 .reference-content.workspace-content {
   grid-column: 2;
   grid-row: 2;
@@ -186,14 +217,14 @@ html.dark {
   min-width: 0;
   min-height: 0;
   overscroll-behavior: contain;
-  padding: var(--workbench-section-gap) var(--ui-page-gutter);
+  padding: 20px var(--ui-page-gutter) 32px;
   background: var(--canvas);
 }
 .reference-content.workspace-content h1 {
   font-size: var(--ui-page-title-size);
   line-height: var(--ui-page-title-line);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 .reference-content.workspace-content h2,
 .inspector-heading strong {
@@ -207,12 +238,28 @@ html.dark {
 .reference-content
   :is(.el-table, .el-form-item__label, .el-input__inner, .el-textarea__inner, .el-select__wrapper),
 .el-dialog
+  :is(.el-table, .el-form-item__label, .el-input__inner, .el-textarea__inner, .el-select__wrapper),
+.el-drawer
   :is(.el-table, .el-form-item__label, .el-input__inner, .el-textarea__inner, .el-select__wrapper) {
   font-family: inherit;
   font-size: var(--ui-text-size);
 }
-.reference-content :is(.workbench-panel, .organization-panel, .role-page, .menu-page) {
+
+/* 统一卡片与面板（克制 1px 描边 + 极轻投影，彻底消除各页边距/阴影差异） */
+.reference-content
+  :is(
+    .workbench-panel,
+    .directory-panel,
+    .directory-main,
+    .menu-directory,
+    .menu-content,
+    .dictionary-panel,
+    .el-card
+  ) {
   background-color: var(--workbench-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--workbench-radius);
+  box-shadow: var(--shadow-xs);
 }
 .reference-content
   :is(
@@ -224,30 +271,47 @@ html.dark {
     .dictionary-panel
   ) {
   padding: var(--workbench-panel-padding);
-  border-radius: var(--workbench-radius);
+}
+.reference-content .el-card {
+  margin-block: 0 var(--workbench-section-gap);
+  --el-card-border-color: var(--border);
+  --el-card-border-radius: var(--workbench-radius);
+  --el-card-padding: var(--workbench-panel-padding);
+}
+.reference-content .el-card__header {
+  padding: 14px var(--workbench-panel-padding);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--ui-section-title-size);
+  font-weight: 650;
+  color: var(--text);
 }
 .reference-content :is(.organization-layout, .menu-layout, .dictionary-layout) {
   gap: var(--workbench-section-gap);
 }
 .reference-content .workbench-panel {
-  margin-block: var(--workbench-section-gap);
+  margin-block: 0 var(--workbench-section-gap);
 }
 .reference-content .el-pagination {
   margin-block-start: var(--workbench-section-gap);
 }
+
+/* 精密风格数据表格 */
 .reference-content .el-table,
 .el-dialog .el-table,
 .el-drawer .el-table {
-  --el-table-border-color: var(--border);
+  --el-table-border-color: var(--weak-border);
   --el-table-header-text-color: var(--ui-table-heading-text);
-  --el-table-row-hover-bg-color: var(--canvas);
-  --el-table-header-bg-color: var(--canvas);
+  --el-table-row-hover-bg-color: var(--ui-table-hover-bg);
+  --el-table-header-bg-color: var(--ui-table-header-bg);
   --el-table-tr-bg-color: var(--workbench-surface);
   --el-table-bg-color: var(--workbench-surface);
   container: workbench-table / inline-size;
   isolation: isolate;
   max-inline-size: 100%;
   font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
 }
 /* 紧凑表格让各列一同水平滚动，避免固定操作列遮住业务数据。 */
 @container workbench-table (max-width: 720px) {
@@ -265,10 +329,12 @@ html.dark {
 }
 .el-table .el-table__header-wrapper {
   background: var(--el-table-header-bg-color);
-  box-shadow: inset 0 -1px var(--el-table-border-color);
+  box-shadow: inset 0 -1px var(--border);
 }
 .el-table .el-table__header-wrapper th.el-table__cell {
   background-color: var(--el-table-header-bg-color);
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 .el-table .el-table__body-wrapper tr td.el-table__cell:is(.el-table-fixed-column--left, .el-table-fixed-column--right) {
   background-color: var(--el-table-tr-bg-color);
@@ -280,6 +346,64 @@ html.dark {
   max-width: calc(100vw - 24px);
   overflow-wrap: anywhere;
 }
+
+/* 统一树结构视觉规范（机构树、菜单树、角色权限树） */
+:is(.reference-content, .el-drawer, .el-dialog) .el-tree {
+  background: transparent;
+  color: var(--text);
+  --el-tree-node-hover-bg-color: var(--workbench-subtle);
+}
+:is(.reference-content, .el-drawer, .el-dialog) .el-tree .el-tree-node__content {
+  min-height: 34px;
+  height: auto;
+  padding-block: 4px;
+  padding-inline-end: 8px;
+  margin-block: 1px;
+  border-radius: 7px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+:is(.reference-content, .el-drawer, .el-dialog)
+  .el-tree--highlight-current
+  .el-tree-node.is-current
+  > .el-tree-node__content {
+  background: var(--workbench-selected);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+:is(.reference-content, .el-drawer, .el-dialog) .el-tree .el-tree-node__expand-icon {
+  color: var(--placeholder);
+  font-size: 13px;
+}
+:is(.reference-content, .el-drawer, .el-dialog) .el-tree .el-tree-node__expand-icon.is-leaf {
+  color: transparent;
+}
+:is(.reference-content, .el-drawer, .el-dialog) .el-tree .el-tree-node__children {
+  position: relative;
+}
+
+/* 统一描述列表（el-descriptions）视觉规范 */
+:is(.reference-content, .el-drawer, .el-dialog) .el-descriptions__body {
+  background: var(--workbench-surface);
+  border-radius: 8px;
+  overflow: hidden;
+}
+:is(.reference-content, .el-drawer, .el-dialog) .el-descriptions__table.is-bordered {
+  border-color: var(--border);
+}
+:is(.reference-content, .el-drawer, .el-dialog) .el-descriptions__label.el-descriptions__cell.is-bordered-label {
+  background: var(--ui-table-header-bg);
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
+  width: 140px;
+}
+:is(.reference-content, .el-drawer, .el-dialog) .el-descriptions__content.el-descriptions__cell.is-bordered-content {
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+/* 右侧检查器 */
 .reference-inspector {
   grid-column: 3;
   grid-row: 2;
@@ -309,7 +433,7 @@ html.dark {
   background: var(--el-color-primary);
 }
 .inspector-heading {
-  padding: 10px 12px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border);
 }
 .inspector-heading div {
@@ -322,11 +446,12 @@ html.dark {
   overflow-wrap: anywhere;
 }
 .inspector-heading small {
-  color: var(--muted);
+  color: var(--placeholder);
+  font-size: 12px;
 }
 .inspector-tabs,
 .inspector-actions {
-  padding: 0 12px 12px;
+  padding: 0 16px 14px;
 }
 .inspector-fields {
   display: grid;
@@ -334,13 +459,18 @@ html.dark {
   margin: 0;
 }
 .inspector-fields :is(dt, dd) {
-  padding: 7px 4px;
+  padding: 9px 4px;
   margin: 0;
   overflow-wrap: anywhere;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--weak-border);
 }
 .inspector-fields dt {
-  color: var(--muted);
+  color: var(--placeholder);
+  font-size: 12.5px;
+}
+.inspector-fields dd {
+  color: var(--text);
+  font-weight: 500;
 }
 .inspector-properties {
   padding: var(--workbench-section-gap);
@@ -355,14 +485,15 @@ html.dark {
 .reference-notice-list a {
   display: block;
   width: 100%;
-  padding: 8px;
+  padding: 9px 10px;
   text-align: left;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ui-control-radius);
   background: transparent;
   text-decoration: none;
   color: var(--text);
   overflow-wrap: anywhere;
+  transition: background-color 0.12s ease;
 }
 .reference-command-list button.active,
 .reference-command-list button:hover,
@@ -371,11 +502,494 @@ html.dark {
 }
 .reference-notice-list small {
   display: block;
-  color: var(--muted);
+  color: var(--placeholder);
+  font-size: 12px;
 }
 .reference-notice-head {
   justify-content: space-between;
 }
+
+.sidebar-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 6px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--placeholder);
+}
+.reference-sidebar .layout-help {
+  margin-top: auto;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  border-top: 1px solid var(--weak-border);
+  border-radius: 0;
+  padding-top: 10px;
+}
+
+/* 顶部环境胶囊（对齐效果图绿色在线胶囊） */
+.environment-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  border: 1px solid var(--badge-success-border);
+  border-radius: 999px;
+  background: var(--badge-success-bg);
+  padding: 0 12px;
+  color: var(--badge-success-text);
+  font-size: 12px;
+  font-weight: 550;
+  transition: filter 0.14s ease;
+}
+.environment-trigger:hover {
+  filter: brightness(0.97);
+}
+.environment-trigger span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-online);
+}
+
+/* 筛选条统一样式（页面顶层筛选栏 vs 面板内部筛选栏） */
+.reference-content
+  :is(.filters, .menu-filter, .security-toolbar, .workbench-filters, .role-page > .el-form) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--workbench-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--workbench-radius);
+  gap: var(--workbench-gap);
+  padding: 12px 14px;
+  margin-block: 0 var(--workbench-section-gap);
+  box-shadow: var(--shadow-xs);
+}
+.reference-content .workbench-panel > :is(.workbench-filters, .security-toolbar),
+.reference-content .directory-main > .filters,
+.reference-content .menu-content > .menu-filter,
+.reference-content .el-card__body > :is(.workbench-filters, .security-toolbar) {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  margin-block: 14px 14px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--weak-border);
+  background: transparent;
+}
+.reference-content .workbench-panel > :is(.workbench-filters, .security-toolbar):first-child {
+  margin-block-start: 0;
+}
+.reference-content
+  :is(
+    .heading-actions,
+    .menu-heading-actions,
+    .workbench-filters,
+    .filters,
+    .menu-filter,
+    .security-toolbar
+  )
+  > .el-button
+  + .el-button {
+  margin-inline-start: 0;
+}
+.reference-content
+  .el-button:not(.is-text, .is-link, .is-circle, .el-button--small, .el-button--large),
+.inspector-actions .el-button:not(.is-text, .is-link),
+.el-drawer .el-button:not(.is-text, .is-link, .is-circle, .el-button--small, .el-button--large),
+.el-dialog .el-button:not(.is-text, .is-link, .is-circle, .el-button--small, .el-button--large) {
+  height: var(--workbench-control-height);
+  padding-inline: 14px;
+  border-radius: var(--ui-control-radius);
+  font-size: var(--ui-text-size);
+  font-weight: 500;
+}
+.el-drawer .el-drawer__header {
+  margin: 0;
+  padding: 16px var(--workbench-panel-padding);
+  border-block-end: 1px solid var(--border);
+}
+.el-drawer .el-drawer__title {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 24px;
+  color: var(--text);
+}
+.el-drawer .el-drawer__body {
+  padding: var(--workbench-panel-padding);
+}
+.el-drawer .el-drawer__footer {
+  border-block-start: 1px solid var(--border);
+  padding: 14px var(--workbench-panel-padding);
+  background: var(--workbench-surface);
+}
+.reference-content
+  :is(.workbench-filters, .filters, .menu-filter, .security-toolbar)
+  label
+  > input:is([type='date'], [type='datetime-local']) {
+  min-height: var(--workbench-control-height);
+  max-width: 100%;
+  padding-inline: 10px;
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--ui-control-radius);
+  background: var(--workbench-surface);
+  color: var(--text);
+  color-scheme: light dark;
+}
+.inspector-logs {
+  margin: 0;
+  padding-inline-start: 18px;
+  overflow-wrap: anywhere;
+}
+.inspector-logs li {
+  margin-block: 6px;
+}
+
+/* 工作区组件统一继承语义尺寸；业务样式负责内容结构。 */
+.reference-shell,
+.el-dialog,
+.el-drawer {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--ui-text-size);
+  line-height: var(--ui-text-line);
+  --el-component-size: var(--workbench-control-height);
+}
+.reference-content :is(.heading-actions, .menu-heading-actions) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--workbench-gap);
+}
+.reference-content :is(.heading-actions, .menu-heading-actions) .el-button + .el-button {
+  margin-inline-start: 0;
+}
+:is(.reference-content, .el-dialog, .el-drawer) :is(.el-input__wrapper, .el-select__wrapper) {
+  min-height: var(--workbench-control-height);
+  border-radius: var(--ui-control-radius);
+  box-shadow: 0 0 0 1px var(--border) inset;
+  transition: box-shadow 0.14s ease;
+}
+:is(.reference-content, .el-dialog, .el-drawer)
+  :is(.el-input__wrapper.is-focus, .el-select__wrapper.is-focused) {
+  box-shadow:
+    0 0 0 1px var(--primary) inset,
+    0 0 0 3px var(--focus);
+}
+:is(.reference-content, .el-dialog, .el-drawer)
+  :is(.el-input__inner, .el-select__wrapper, .el-textarea__inner) {
+  font-family: inherit;
+  font-size: var(--ui-text-size);
+  font-weight: 400;
+}
+:is(.el-dialog, .el-drawer) .el-form-item {
+  margin-block-end: var(--ui-field-gap);
+}
+:is(.el-dialog, .el-drawer) .el-form--label-top .el-form-item__label {
+  margin-block-end: var(--ui-label-gap);
+  color: var(--text);
+  font-weight: 500;
+}
+:is(.reference-content, .el-dialog, .el-drawer)
+  :is(.el-tag, .el-table__header th .cell) {
+  font-size: var(--ui-caption-size);
+  line-height: var(--ui-caption-line);
+  font-weight: var(--ui-caption-weight);
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-form--label-top .el-form-item__label {
+  font-size: var(--ui-caption-size);
+  line-height: var(--ui-caption-line);
+  font-weight: var(--ui-caption-weight);
+}
+/* 行内筛选栏与横向表单：label、输入框、下拉框与按钮保持严格同一水平中线 */
+:is(.reference-content, .el-dialog, .el-drawer) .el-form--inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--workbench-gap);
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-form--inline .el-form-item {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  vertical-align: middle;
+}
+:is(.reference-content, .el-dialog, .el-drawer)
+  .el-form--inline
+  .el-form-item__label,
+:is(.reference-content, .el-dialog, .el-drawer)
+  .el-form:not(.el-form--label-top)
+  .el-form-item__label {
+  display: inline-flex;
+  align-items: center;
+  height: var(--workbench-control-height);
+  line-height: var(--workbench-control-height);
+  padding-inline-end: 8px;
+  font-size: var(--ui-caption-size);
+  font-weight: var(--ui-caption-weight);
+  color: var(--muted);
+}
+:is(.reference-content, .el-dialog, .el-drawer)
+  .el-form--inline
+  .el-form-item__content {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: var(--workbench-control-height);
+  line-height: var(--workbench-control-height);
+}
+:is(.reference-content, .el-dialog, .el-drawer)
+  .el-form--inline
+  .el-form-item__content
+  > .el-button
+  + .el-button {
+  margin-inline-start: 0;
+}
+.reference-content
+  :is(.workbench-filters, .filters, .menu-filter, .security-toolbar)
+  label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--workbench-control-height);
+  font-size: var(--ui-caption-size);
+  font-weight: var(--ui-caption-weight);
+  color: var(--muted);
+  margin: 0;
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-table .el-table__cell {
+  height: var(--ui-row-height);
+  padding-block: 4px;
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-table .el-table__cell .cell {
+  padding-inline: var(--ui-table-cell-gutter);
+  line-height: var(--ui-text-line);
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-table th.el-table__cell .cell {
+  line-height: var(--ui-caption-line);
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-table .el-button:not(.is-circle) {
+  min-height: var(--ui-compact-height);
+  height: var(--ui-compact-height);
+  padding-block: 0;
+}
+
+/* 柔和边框状态徽章 */
+:is(.reference-content, .el-dialog, .el-drawer) .el-tag {
+  border-radius: 999px;
+  font-weight: 550;
+  padding-inline: 9px;
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-tag--success {
+  background: var(--badge-success-bg);
+  color: var(--badge-success-text);
+  border-color: var(--badge-success-border);
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-tag--warning {
+  background: var(--badge-warning-bg);
+  color: var(--badge-warning-text);
+  border-color: var(--badge-warning-border);
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-tag--danger {
+  background: var(--badge-danger-bg);
+  color: var(--badge-danger-text);
+  border-color: var(--badge-danger-border);
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-tag--info {
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-text);
+  border-color: var(--badge-neutral-border);
+}
+:is(.reference-content, .el-dialog, .el-drawer) .el-tag--primary {
+  background: var(--badge-brand-bg);
+  color: var(--badge-brand-text);
+  border-color: var(--badge-brand-border);
+}
+
+/* 桌面长列表粘性页尾分页 */
+@media (min-width: 1024px) and (min-height: 680px) {
+  .reference-content
+    :is(
+      .list-footer,
+      .workbench-panel > .el-pagination,
+      .directory-main > .el-pagination,
+      .menu-content > .el-pagination,
+      .role-page > .el-pagination
+    ) {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    background: var(--workbench-surface);
+    border-block-start: 1px solid var(--weak-border);
+    padding-block: 10px;
+  }
+}
+
+/* 桌面分段控件沿用组件的键盘导航和选中语义。 */
+.workbench-segments {
+  margin-block-end: var(--workbench-section-gap);
+}
+.workbench-segments > .el-tabs__header {
+  margin-block-end: 0;
+}
+.workbench-segments > .el-tabs__header .el-tabs__nav-wrap::after,
+.workbench-segments > .el-tabs__header .el-tabs__active-bar {
+  display: none;
+}
+.workbench-segments > .el-tabs__header .el-tabs__nav {
+  padding: 3px;
+  border-radius: var(--ui-control-radius);
+  background: var(--workbench-subtle);
+  border: 1px solid var(--border);
+}
+.workbench-segments > .el-tabs__header .el-tabs__item {
+  height: 30px;
+  padding-inline: 14px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.14s ease, background-color 0.14s ease;
+}
+.workbench-segments > .el-tabs__header .el-tabs__item.is-active {
+  background: var(--workbench-surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--text);
+  font-weight: var(--ui-title-weight);
+}
+.workbench-segments > .el-tabs__header .el-tabs__item:focus-visible {
+  outline-offset: -3px;
+}
+
+/* 全局下拉菜单与树形选择器浮层（机构/部门/上级菜单/图标等 teleport 到 body 的 popper） */
+.el-popper.el-select__popper,
+.el-popper.el-tree-select__popper,
+.el-popper.el-dropdown__popper {
+  border: 1px solid var(--border);
+  border-radius: var(--workbench-radius);
+  background: var(--workbench-surface);
+  box-shadow: var(--workbench-elevation);
+}
+.el-select__popper .el-select-dropdown__list,
+.el-tree-select__popper .el-select-dropdown__list {
+  padding: 6px;
+}
+.el-select__popper .el-select-dropdown__item {
+  border-radius: 7px;
+  min-height: 34px;
+  line-height: 34px;
+  padding: 0 10px;
+  margin-block: 1px;
+  font-size: 13px;
+  color: var(--text);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.el-select__popper .el-select-dropdown__item.is-hovering,
+.el-select__popper .el-select-dropdown__item:hover {
+  background: var(--workbench-subtle);
+}
+.el-select__popper .el-select-dropdown__item.is-selected {
+  background: var(--workbench-selected);
+  color: var(--primary);
+  font-weight: 600;
+}
+.el-tree-select__popper .el-tree,
+.el-select-dropdown .el-tree {
+  background: transparent;
+  color: var(--text);
+  padding: 4px 2px;
+}
+.el-tree-select__popper .el-tree-node__content,
+.el-select-dropdown .el-tree-node__content {
+  height: auto;
+  min-height: 34px;
+  padding-block: 4px;
+  padding-inline-end: 10px;
+  margin-block: 2px;
+  border-radius: 7px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.el-tree-select__popper .el-tree-node__content:hover,
+.el-select-dropdown .el-tree-node__content:hover {
+  background: var(--workbench-subtle);
+}
+.el-tree-select__popper .el-tree-node.is-current > .el-tree-node__content,
+.el-select-dropdown .el-tree-node.is-current > .el-tree-node__content,
+.el-tree-select__popper .el-tree-node__content .el-select-dropdown__item.is-selected {
+  background: var(--workbench-selected);
+  color: var(--primary);
+  font-weight: 600;
+}
+.el-tree-select__popper .el-tree-node__content .el-select-dropdown__item {
+  height: auto;
+  min-height: 26px;
+  line-height: 1.4;
+  padding: 0 6px;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+}
+.el-tree-select__popper .el-tree-node__expand-icon,
+.el-select-dropdown .el-tree-node__expand-icon {
+  color: var(--placeholder);
+  font-size: 13px;
+}
+.el-tree-select__popper .el-tree-node__expand-icon.is-leaf,
+.el-select-dropdown .el-tree-node__expand-icon.is-leaf {
+  color: transparent;
+}
+.el-select-dropdown__footer {
+  border-top: 1px solid var(--weak-border);
+  padding: 6px 10px;
+  background: var(--workbench-surface);
+}
+.el-dropdown-menu {
+  padding: 6px;
+  background: var(--workbench-surface);
+}
+.el-dropdown-menu__item {
+  border-radius: 7px;
+  min-height: 34px;
+  font-size: 13px;
+  color: var(--text);
+}
+.el-dropdown-menu__item:hover,
+.el-dropdown-menu__item:focus {
+  background: var(--workbench-subtle);
+  color: var(--primary);
+}
+
+.el-overlay-dialog > .el-dialog:not(.is-fullscreen),
+.el-overlay .el-message-box {
+  border: 1px solid var(--border);
+  border-radius: var(--ui-sheet-radius);
+  background: var(--workbench-surface);
+  box-shadow: var(--workbench-elevation);
+}
+.el-dialog .el-dialog__title,
+.el-drawer .el-drawer__title {
+  color: var(--text);
+}
+
+@media (min-width: 1024px) {
+  .el-drawer.rtl {
+    inset-block: 12px;
+    inset-inline-end: 12px;
+    height: auto;
+    max-inline-size: calc(100vw - 24px);
+    border: 1px solid var(--border);
+    border-radius: var(--ui-sheet-radius);
+    background: var(--workbench-surface);
+    box-shadow: var(--workbench-elevation);
+  }
+}
+
 @media (max-width: 1023px) {
   .reference-shell.app-shell {
     grid-template-columns: var(--navigation-width) minmax(0, 1fr);
@@ -389,7 +1003,7 @@ html.dark {
     inset: var(--ui-toolbar-height) 0 0 auto;
     width: min(var(--inspector-width), 100vw);
     z-index: 3;
-    box-shadow: -6px 0 28px #0f172a26;
+    box-shadow: -8px 0 28px rgb(15 23 42 / 16%);
   }
   .reference-inspector.maximized {
     left: 0;
@@ -399,17 +1013,20 @@ html.dark {
     display: none;
   }
 }
+
 @media (max-width: 767px) {
   .reference-shell.app-shell {
     --ui-toolbar-height: 48px;
-    --ui-page-title-size: 22px;
-    --ui-page-title-line: 30px;
-    --ui-page-header-height: 56px;
+    --ui-page-title-size: 19px;
+    --ui-page-title-line: 26px;
+    --ui-page-header-height: 52px;
     grid-template: var(--ui-toolbar-height) minmax(0, 1fr) / minmax(0, 1fr);
   }
   .reference-content.workspace-content {
     grid-column: 1;
-    padding: 10px;
+    --ui-page-gutter: 12px;
+    --workbench-panel-padding: 14px;
+    padding: 12px;
   }
   .reference-sidebar.sidebar {
     display: none;
@@ -426,11 +1043,12 @@ html.dark {
     position: fixed;
     inset: 48px 0 0;
     z-index: 2;
-    background: #0f172a55;
+    background: rgb(15 23 42 / 42%);
     border: 0;
   }
   .reference-search,
-  .shell-account > span:last-child {
+  .shell-account > span:last-child,
+  .environment-trigger {
     display: none;
   }
   .reference-actions .mobile-search {
@@ -449,279 +1067,5 @@ html.dark {
   .reference-sidebar .nav-group-toggle,
   .reference-sidebar .nav-item {
     min-height: 44px;
-  }
-}
-.sidebar-tools {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 4px;
-  color: var(--muted);
-}
-.reference-sidebar .layout-help {
-  margin-top: auto;
-  border: 0;
-  background: transparent;
-  font-size: 12px;
-}
-.environment-trigger {
-  white-space: nowrap;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--workbench-subtle);
-  padding: 3px 6px;
-  color: var(--muted);
-}
-.environment-trigger span {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #16a34a;
-}
-.reference-content
-  :is(.filters, .menu-filter, .security-toolbar, .workbench-filters, .role-page > .el-form) {
-  background: var(--workbench-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--workbench-radius);
-  gap: var(--workbench-gap);
-  padding: var(--workbench-section-gap);
-  margin-block: var(--workbench-section-gap);
-}
-.reference-content .workbench-panel > .workbench-filters {
-  border: 0;
-  margin-block-start: 0;
-  padding: 0;
-}
-.reference-content
-  :is(
-    .heading-actions,
-    .menu-heading-actions,
-    .workbench-filters,
-    .filters,
-    .menu-filter,
-    .security-toolbar
-  )
-  .el-button
-  + .el-button {
-  margin-inline-start: 0;
-}
-.reference-content
-  .el-button:not(.is-text, .is-link, .is-circle, .el-button--small, .el-button--large),
-.inspector-actions .el-button:not(.is-text, .is-link),
-.el-drawer .el-button:not(.is-text, .is-link, .is-circle, .el-button--small, .el-button--large),
-.el-dialog .el-button:not(.is-text, .is-link, .is-circle, .el-button--small, .el-button--large) {
-  height: var(--workbench-control-height);
-  padding-inline: 12px;
-  border-radius: 6px;
-  font-size: var(--ui-text-size);
-}
-.el-drawer .el-drawer__header {
-  margin: 0;
-  padding: var(--workbench-panel-padding);
-  border-block-end: 1px solid var(--border);
-}
-.el-drawer .el-drawer__title {
-  font-size: var(--ui-section-title-size);
-  font-weight: var(--ui-title-weight);
-  line-height: var(--ui-text-line);
-}
-.el-drawer .el-drawer__footer {
-  border-block-start: 1px solid var(--border);
-  padding: var(--workbench-section-gap) var(--workbench-panel-padding);
-}
-.reference-content
-  :is(.workbench-filters, .filters, .menu-filter, .security-toolbar)
-  label
-  > input:is([type='date'], [type='datetime-local']) {
-  min-height: var(--workbench-control-height);
-  max-width: 100%;
-  padding-inline: 8px;
-  border: 1px solid var(--el-border-color);
-  border-radius: 6px;
-  background: var(--workbench-surface);
-  color: var(--text);
-  color-scheme: light dark;
-}
-.inspector-logs {
-  margin: 0;
-  padding-inline-start: 18px;
-  overflow-wrap: anywhere;
-}
-.inspector-logs li {
-  margin-block: 6px;
-}
-@media (max-width: 767px) {
-  .environment-trigger {
-    display: none;
-  }
-  .reference-content.workspace-content {
-    --workbench-panel-padding: 12px;
-  }
-}
-
-/* 工作区组件统一继承语义尺寸；业务样式负责内容结构。 */
-.reference-shell,
-.el-dialog,
-.el-drawer {
-  font-variant-numeric: tabular-nums;
-  font-size: var(--ui-text-size);
-  line-height: var(--ui-text-line);
-  --el-component-size: var(--workbench-control-height);
-}
-html.dark {
-  --weak-border: #20293a;
-  --ui-table-heading-text: var(--muted);
-  --badge-success-bg: #102c25;
-  --badge-success-text: #a7f3d0;
-  --badge-warning-bg: #352819;
-  --badge-warning-text: #fde68a;
-  --badge-danger-bg: #361e26;
-  --badge-danger-text: #fecaca;
-  --badge-neutral-bg: #1e293b;
-  --badge-neutral-text: #cbd5e1;
-}
-.reference-content :is(.heading-actions, .menu-heading-actions) {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--workbench-gap);
-}
-.reference-content :is(.heading-actions, .menu-heading-actions) .el-button + .el-button {
-  margin-inline-start: 0;
-}
-.reference-sidebar.sidebar {
-  background: color-mix(in srgb, var(--canvas) 45%, var(--workbench-surface));
-}
-:is(.reference-content, .el-dialog, .el-drawer) :is(.el-input__wrapper, .el-select__wrapper) {
-  min-height: var(--workbench-control-height);
-  border-radius: var(--ui-control-radius);
-}
-:is(.reference-content, .el-dialog, .el-drawer)
-  :is(.el-input__inner, .el-select__wrapper, .el-textarea__inner) {
-  font-family: inherit;
-  font-size: var(--ui-text-size);
-  font-weight: 400;
-}
-:is(.el-dialog, .el-drawer) .el-form-item {
-  margin-block-end: var(--ui-field-gap);
-}
-:is(.el-dialog, .el-drawer) .el-form--label-top .el-form-item__label {
-  margin-block-end: var(--ui-label-gap);
-}
-:is(.reference-content, .el-dialog, .el-drawer)
-  :is(.el-form-item__label, .el-tag, .el-table__header th .cell) {
-  font-size: var(--ui-caption-size);
-  line-height: var(--ui-caption-line);
-  font-weight: var(--ui-caption-weight);
-}
-:is(.reference-content, .el-dialog, .el-drawer) .el-table .el-table__cell {
-  height: var(--ui-row-height);
-  padding-block: 4px;
-}
-:is(.reference-content, .el-dialog, .el-drawer) .el-table .el-table__cell .cell {
-  padding-inline: var(--ui-table-cell-gutter);
-  line-height: var(--ui-text-line);
-}
-:is(.reference-content, .el-dialog, .el-drawer) .el-table th.el-table__cell .cell {
-  line-height: var(--ui-caption-line);
-}
-:is(.reference-content, .el-dialog, .el-drawer) .el-table .el-button:not(.is-circle) {
-  min-height: var(--ui-compact-height);
-  height: var(--ui-compact-height);
-  padding-block: 0;
-}
-:is(.reference-content, .el-dialog, .el-drawer) .el-tag {
-  border-color: transparent;
-  border-radius: var(--ui-control-radius);
-}
-:is(.reference-content, .el-dialog, .el-drawer) .el-tag--success {
-  background: var(--badge-success-bg);
-  color: var(--badge-success-text);
-}
-:is(.reference-content, .el-dialog, .el-drawer) .el-tag--warning {
-  background: var(--badge-warning-bg);
-  color: var(--badge-warning-text);
-}
-:is(.reference-content, .el-dialog, .el-drawer) .el-tag--danger {
-  background: var(--badge-danger-bg);
-  color: var(--badge-danger-text);
-}
-:is(.reference-content, .el-dialog, .el-drawer) .el-tag--info {
-  background: var(--badge-neutral-bg);
-  color: var(--badge-neutral-text);
-}
-@media (min-width: 1024px) and (min-height: 680px) {
-  .reference-content
-    :is(
-      .list-footer,
-      .workbench-panel > .el-pagination,
-      .directory-main > .el-pagination,
-      .menu-content > .el-pagination,
-      .role-page > .el-pagination
-    ) {
-    position: sticky;
-    inset-block-end: 0;
-    z-index: 2;
-    background: var(--workbench-surface);
-    border-block-start: 1px solid var(--weak-border);
-    padding-block: 8px;
-  }
-}
-@media (max-width: 767px) {
-  .reference-content.workspace-content {
-    --ui-page-gutter: 12px;
-  }
-}
-
-/* 桌面分段控件沿用组件的键盘导航和选中语义。 */
-.workbench-segments > .el-tabs__header {
-  margin-block-end: var(--workbench-section-gap);
-}
-.workbench-segments > .el-tabs__header .el-tabs__nav-wrap::after,
-.workbench-segments > .el-tabs__header .el-tabs__active-bar {
-  display: none;
-}
-.workbench-segments > .el-tabs__header .el-tabs__nav {
-  padding: 4px;
-  border-radius: var(--ui-control-radius);
-  background: var(--workbench-subtle);
-}
-.workbench-segments > .el-tabs__header .el-tabs__item {
-  height: var(--workbench-control-height);
-  padding-inline: 16px;
-  border-radius: var(--ui-control-radius);
-  color: var(--muted);
-}
-.workbench-segments > .el-tabs__header .el-tabs__item.is-active {
-  background: var(--workbench-surface);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
-  color: var(--text);
-  font-weight: var(--ui-title-weight);
-}
-.workbench-segments > .el-tabs__header .el-tabs__item:focus-visible {
-  outline-offset: -3px;
-}
-.el-overlay-dialog > .el-dialog:not(.is-fullscreen),
-.el-overlay .el-message-box {
-  border: 1px solid var(--border);
-  border-radius: var(--ui-sheet-radius);
-  background: var(--workbench-surface);
-  box-shadow: var(--workbench-elevation);
-}
-.el-dialog .el-dialog__title,
-.el-drawer .el-drawer__title {
-  color: var(--text);
-}
-@media (min-width: 1024px) {
-  .el-drawer.rtl {
-    inset-block: 12px;
-    inset-inline-end: 12px;
-    height: auto;
-    max-inline-size: calc(100vw - 24px);
-    border: 1px solid var(--border);
-    border-radius: var(--ui-sheet-radius);
-    background: var(--workbench-surface);
-    box-shadow: var(--workbench-elevation);
   }
 }

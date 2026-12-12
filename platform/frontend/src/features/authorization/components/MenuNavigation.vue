@@ -2,26 +2,8 @@
 import type { NavNode } from '../types'
 import { reactive, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import type { Component } from 'vue'
-import {
-  User,
-  OfficeBuilding,
-  Menu,
-  Setting,
-  Lock,
-  Monitor,
-  Folder,
-  Grid,
-} from '@element-plus/icons-vue'
-const icons: Record<string, Component> = {
-  User,
-  OfficeBuilding,
-  Menu,
-  Setting,
-  Lock,
-  Monitor,
-  Folder,
-}
+import { Grid } from '@element-plus/icons-vue'
+import { menuIconMap as icons } from '../menu-icons'
 const props = defineProps<{
   nodes: NavNode[]
   section: string

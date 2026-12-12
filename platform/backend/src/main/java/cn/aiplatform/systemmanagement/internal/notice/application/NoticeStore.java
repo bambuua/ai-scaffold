@@ -73,9 +73,9 @@ public interface NoticeStore {
    * @param id 已锁定的通知
    * @param version 客户端所见版本
    * @param now 删除时间
-   * @return 是否标记已撤回通知为删除
+   * @return 是否标记非发布中通知为删除
    */
-  boolean deleteWithdrawn(String id, long version, LocalDateTime now);
+  boolean deleteInactive(String id, long version, LocalDateTime now);
 
   /**
    * @param notice 带原版本的草稿

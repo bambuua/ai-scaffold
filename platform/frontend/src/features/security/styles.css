@@ -1,29 +1,23 @@
 .security-page .el-alert {
-  margin-bottom: 16px;
-}
-.security-page .el-pagination {
-  margin-top: 20px;
-}
-.security-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  margin: 18px 0;
+  margin-bottom: 12px;
 }
 .security-toolbar .el-input {
-  width: 240px;
+  width: 220px;
 }
 .credential-form {
   max-width: 520px;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 .credential-card {
-  margin: 20px 0;
+  margin-block: 16px;
 }
 .one-time-link {
   overflow-wrap: anywhere;
   user-select: all;
-  padding: 16px;
-  background: var(--el-fill-color-light);
+  padding: 12px 14px;
+  border-radius: var(--ui-control-radius);
+  border: 1px solid var(--border);
+  background: var(--workbench-subtle);
+  font-family: var(--ui-mono-family);
+  font-size: 12.5px;
 }

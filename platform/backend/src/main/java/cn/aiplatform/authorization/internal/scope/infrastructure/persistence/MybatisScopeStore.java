@@ -5,7 +5,6 @@ import cn.aiplatform.authorization.internal.scope.domain.DataScopeRule;
 import cn.aiplatform.authorization.internal.scope.domain.DataScopeRule.ResourceType;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 import org.springframework.stereotype.Repository;
 
 /** 数据范围规则的参数化存取。 */
@@ -65,16 +64,29 @@ public class MybatisScopeStore implements ScopeStore {
   }
 
   @Override
-  public void replace(String roleId, Set<DataScopeRule> rules, String actor) {
-    var before = Set.copyOf(mapper.rules(roleId));
-    before.stream().filter(r -> !rules.contains(r)).forEach(r -> mapper.remove(roleId, r));
-    rules.stream()
-        .filter(r -> !before.contains(r))
-        .forEach(r -> mapper.add(UUID.randomUUID().toString(), roleId, r, actor));
+  public void applyChanges(
+      String roleId, List<DataScopeRule> rules, List<DataScopeRule> removed, String actor) {
+    if ((!removed.isEmpty() && mapper.remove(roleId, removed) != removed.size())
+        || (!rules.isEmpty() && mapper.add(roleId, rules, actor) != rules.size()))
+      throw new cn.aiplatform.shared.error.BusinessException(
+          cn.aiplatform.shared.error.CommonCode.DATA_CONFLICT, "范围已变化，请重新读取");
   }
 
   @Override
-  public boolean activeAnchor(String type, String id) {
-    return mapper.activeAnchor(type, id);
+  public cn.aiplatform.shared.web.PageResult<Member> members(String roleId, MemberFilter filter) {
+    var page =
+        mapper.members(
+            new com.baomidou.mybatisplus.extension.plugins.pagination.Page<Member>(
+                filter.pageNum(), filter.pageSize()),
+            roleId,
+            filter);
+    return new cn.aiplatform.shared.web.PageResult<>(
+        page.getRecords(), page.getTotal(), filter.pageNum(), filter.pageSize());
+  }
+
+  @Override
+  public boolean allActive(String type, Set<String> ids) {
+    return Set.of("INSTANCE", "INSTITUTION", "DEPARTMENT").contains(type)
+        && ids.size() == mapper.activeIds(type, ids).size();
   }
 }

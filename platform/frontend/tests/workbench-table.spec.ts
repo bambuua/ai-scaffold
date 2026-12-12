@@ -33,6 +33,6 @@ test('组织列表纵滑时表头、分割线和分页保持在列表内', async
   await body.evaluate((node) => { node.scrollTop = node.scrollHeight })
   await expect.poll(() => body.evaluate((node) => node.scrollTop)).toBeGreaterThan(0)
   expect(await header.boundingBox()).toEqual(headerBefore)
-  await expect(header).toHaveCSS('background-color', 'rgb(242, 242, 247)')
+  await expect(header).toHaveCSS('background-color', 'rgb(248, 250, 252)')
   await expect(panel.locator('.el-pagination')).toBeInViewport()
 })

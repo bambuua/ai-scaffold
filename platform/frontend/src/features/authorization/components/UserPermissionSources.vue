@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { request } from '../../../shared/http/client'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 const props = defineProps<{ userId: string }>()
 /** 仅角色操作的结果，仍需账户与资源实例条件，不是登录凭证。 */
 interface OperationSource {
@@ -46,16 +47,10 @@ async function load() {
 <template>
   <el-button text type="primary" @click="load">查看角色操作合并结果</el-button
   ><el-dialog v-model="open" title="角色操作合并结果与来源" append-to-body width="min(960px,95vw)"
-    ><el-alert
-      title="此处合并启用角色的明确操作。执行仍需有效账号、近期认证及资源实例授权；从一个角色撤销不影响其他角色的授予。"
+    ><StateBanner
       type="info"
-      :closable="false" /><el-alert
-      v-if="error"
-      :title="error"
-      type="error"
-      :closable="false"
-      role="alert" /><el-button v-if="error" @click="load">重试读取</el-button
-    ><el-table v-loading="busy" :data="rows" row-key="code" empty-text="当前没有有效角色授予操作"
+      message="此处合并启用角色的明确操作。执行仍需有效账号、近期认证及资源实例授权；从一个角色撤销不影响其他角色的授予。"
+    /><StateBanner :message="error" show-retry retry-label="重试读取" @retry="load" /><el-table v-loading="busy" :data="rows" row-key="code" empty-text="当前没有有效角色授予操作"
       ><el-table-column prop="name" label="业务操作" min-width="140" /><el-table-column
         label="来源角色"
         min-width="180"

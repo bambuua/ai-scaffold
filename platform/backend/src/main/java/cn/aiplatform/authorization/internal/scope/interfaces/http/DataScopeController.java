@@ -52,11 +52,31 @@ public class DataScopeController {
   /** 预览请求由明确获授的接口处理。 */
   public record Preview(
       @NotNull DataScopeRule.ResourceType resourceType,
-      @NotNull @Size(max = 200) Set<@NotNull DataScopeRule> rules,
+      @NotNull @Size(max = DataScopeRule.MAX_RULES) Set<@NotNull DataScopeRule> rules,
       String exampleUserId,
       int pageNum,
       int pageSize,
       boolean open) {}
+
+  /**
+   * @param id 角色标识
+   * @param input 已配置范围的查询条件
+   * @return 受限的目标明细页
+   */
+  @org.springframework.web.bind.annotation.PostMapping("/members")
+  @ApiAccess(
+      kind = ApiAccess.Kind.PROTECTED,
+      permission = AuthorizationPermissions.RBAC_ROLE_READ,
+      name = "查看角色范围对象明细")
+  public cn.aiplatform.shared.web.PageResult<
+          cn.aiplatform.authorization.internal.scope.application.ScopeStore.Member>
+      members(
+          @PathVariable String id,
+          @RequestBody
+              cn.aiplatform.authorization.internal.scope.application.ScopeStore.MemberFilter
+                  input) {
+    return commands.members(id, input);
+  }
 
   /** 角色数据规则维护服务。 */
   private final DataScopeCommands commands;
@@ -105,7 +125,7 @@ public class DataScopeController {
 
   /** 范围配置和审计依据。 */
   public record Input(
-      @NotNull @Size(max = 200) Set<@NotNull DataScopeRule> rules,
+      @NotNull @Size(max = DataScopeRule.MAX_RULES) Set<@NotNull DataScopeRule> rules,
       @NotBlank @Size(min = 2, max = 200) String reason,
       @Size(max = 3) Set<@NotNull ResourceType> openTypes) {}
 }

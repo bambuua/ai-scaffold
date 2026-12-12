@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 import { roleMembers, changeMembers, existingMembers } from '../role-api'
 import type { Member } from '../role-types'
 import { canApi } from '../composables/useAccess'
 import { users } from '../../user/api/user'
 import type { UserAccount } from '../../user/types/user'
 import OrganizationSelector from '../../organization/components/OrganizationSelector.vue'
+
 const candidateTable = ref<import('element-plus').TableInstance>()
 const candidateBusy = ref(false),
   existing = ref<string[]>([])
@@ -32,6 +34,18 @@ const rows = ref<Member[]>([]),
   selected = ref<UserAccount[]>([]),
   reason = ref(''),
   target = ref<Member>()
+
+const statusLabels: Record<string, string> = {
+  ACTIVE: '正常',
+  DISABLED: '停用',
+  CLOSED: '已注销',
+}
+function statusTagType(status?: string): 'success' | 'warning' | 'info' {
+  if (status === 'ACTIVE') return 'success'
+  if (status === 'DISABLED') return 'warning'
+  return 'info'
+}
+
 async function load() {
   busy.value = true
   try {
@@ -132,9 +146,10 @@ function selectCandidates(value: UserAccount[]) {
 }
 onMounted(load)
 </script>
+
 <template>
-  <div v-loading="busy">
-    <el-alert v-if="error" :title="error" type="error" :closable="false" />
+  <div v-loading="busy" class="role-members-root">
+    <StateBanner :message="error" />
     <div class="member-filter">
       <el-input
         v-model="username"
@@ -146,7 +161,8 @@ onMounted(load)
             load()
           }
         "
-      /><el-button
+      />
+      <el-button
         @click="
           () => {
             pageNum = 1
@@ -154,41 +170,52 @@ onMounted(load)
           }
         "
         >查询成员</el-button
-      ><el-button
-        v-action="'rbac.user.roles'"
+      >
+      <el-button
         v-if="canApi('POST', '/api/v1/roles/{id}/members') && !protectedRole"
+        v-action="'rbac.user.roles'"
         type="primary"
         @click="openAdd"
         >新增成员</el-button
       >
     </div>
-    <el-table :data="rows" empty-text="暂无匹配成员"
-      ><el-table-column label="账号"
-        ><template #default="{ row }">{{
-          row.profile?.username || '资料不可用'
-        }}</template></el-table-column
-      ><el-table-column label="姓名"
-        ><template #default="{ row }">{{
-          row.profile?.displayName || '—'
-        }}</template></el-table-column
-      ><el-table-column label="所属机构" min-width="180"
-        ><template #default="{ row }">{{
-          row.institutionName || '资料不可用'
-        }}</template></el-table-column
-      ><el-table-column label="用户状态"
-        ><template #default="{ row }">{{
-          row.profile?.status || '资料不可用'
-        }}</template></el-table-column
-      ><el-table-column
+    <el-table :data="rows" empty-text="暂无匹配成员">
+      <el-table-column label="账号" min-width="150">
+        <template #default="{ row }">
+          <span v-if="row.profile?.username" class="code-pill">{{ row.profile.username }}</span>
+          <span v-else class="muted">资料不可用</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="姓名" min-width="120">
+        <template #default="{ row }">{{ row.profile?.displayName || '—' }}</template>
+      </el-table-column>
+      <el-table-column label="所属机构" min-width="180">
+        <template #default="{ row }">{{ row.institutionName || '资料不可用' }}</template>
+      </el-table-column>
+      <el-table-column label="用户状态" width="110">
+        <template #default="{ row }">
+          <el-tag :type="statusTagType(row.profile?.status)" effect="plain">
+            {{
+              row.profile?.status
+                ? statusLabels[row.profile.status] || row.profile.status
+                : '资料不可用'
+            }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column
         v-if="canApi('POST', '/api/v1/roles/{id}/members') && !protectedRole"
         label="操作"
-        ><template #default="{ row }"
-          ><el-button v-action="'rbac.user.roles'" link type="danger" @click="remove(row)"
+        width="100"
+      >
+        <template #default="{ row }">
+          <el-button v-action="'rbac.user.roles'" link type="danger" @click="remove(row)"
             >撤销成员</el-button
-          ></template
-        ></el-table-column
-      ></el-table
-    ><el-pagination
+          >
+        </template>
+      </el-table-column>
+    </el-table>
+    <el-pagination
       v-model:current-page="pageNum"
       v-model:page-size="pageSize"
       :total="total"
@@ -201,7 +228,8 @@ onMounted(load)
           load()
         }
       "
-    /><el-dialog
+    />
+    <el-dialog
       :model-value="adding || !!target"
       append-to-body
       :title="adding ? '新增角色成员' : '撤销角色成员'"
@@ -212,60 +240,76 @@ onMounted(load)
           target = undefined
         }
       "
-      ><template v-if="adding"
-        ><el-form
+    >
+      <template v-if="adding">
+        <el-form
           inline
+          class="candidate-filter"
           @submit.prevent="
             () => {
               candidatePage = 1
               loadCandidates()
             }
           "
-          ><el-form-item label="姓名或账号"
-            ><el-input v-model="candidateKeyword" placeholder="搜索有效用户" /></el-form-item
-          ><el-form-item label="机构"
-            ><OrganizationSelector
-              v-model="candidateInstitution"
-              kind="INSTITUTION" /></el-form-item
-          ><el-button native-type="submit">查询候选</el-button></el-form
-        ><el-table
+        >
+          <el-form-item label="姓名或账号">
+            <el-input v-model="candidateKeyword" placeholder="搜索有效用户" />
+          </el-form-item>
+          <el-form-item label="机构">
+            <OrganizationSelector v-model="candidateInstitution" kind="INSTITUTION" />
+          </el-form-item>
+          <el-button native-type="submit">查询候选</el-button>
+        </el-form>
+        <el-table
           ref="candidateTable"
           v-loading="candidateBusy"
           :data="candidates"
           row-key="id"
           @selection-change="selectCandidates"
-          ><el-table-column
+        >
+          <el-table-column
             type="selection"
             :reserve-selection="true"
             :selectable="selectable"
-            width="45" /><el-table-column prop="username" label="账号" /><el-table-column
-            prop="displayName"
-            label="姓名" /><el-table-column prop="institutionName" label="机构" /><el-table-column
-            prop="departmentName"
-            label="部门"
-        /></el-table>
-        <p>已选 {{ selected.length }} / 100 人；已有成员不可重复选择，跨页保留选择。</p>
+            width="45"
+          />
+          <el-table-column prop="username" label="账号">
+            <template #default="{ row }">
+              <span class="code-pill">{{ row.username }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="displayName" label="姓名" />
+          <el-table-column prop="institutionName" label="机构" />
+          <el-table-column prop="departmentName" label="部门" />
+        </el-table>
+        <p class="muted" style="margin: 10px 0 6px; font-size: 12.5px">
+          已选 {{ selected.length }} / 100 人；已有成员不可重复选择，跨页保留选择。
+        </p>
         <el-pagination
           v-model:current-page="candidatePage"
           :total="candidateTotal"
           :page-size="20"
           layout="total,prev,pager,next"
           @current-change="loadCandidates"
-      /></template>
+        />
+      </template>
       <p v-else>
-        撤销
-        {{ target?.profile?.username || target?.userId }}
+        撤销 <strong>{{ target?.profile?.username || target?.userId }}</strong>
         与此角色的关联；其他角色授予相同动作时仍然有效。
       </p>
-      <el-form label-position="top"
-        ><el-form-item label="操作原因" required
-          ><el-input
+      <el-form label-position="top" style="margin-top: 14px">
+        <el-form-item label="操作原因" required>
+          <el-input
             v-model="reason"
             type="textarea"
             :maxlength="200"
-            placeholder="请填写2—200字操作原因" /></el-form-item></el-form
-      ><el-alert v-if="error" :title="error" type="error" :closable="false" /><template #footer
-        ><el-button
+            placeholder="请填写2—200字操作原因"
+          />
+        </el-form-item>
+      </el-form>
+      <StateBanner :message="error" />
+      <template #footer>
+        <el-button
           @click="
             () => {
               adding = false
@@ -273,21 +317,28 @@ onMounted(load)
             }
           "
           >取消</el-button
-        ><el-button type="primary" @click="confirm">确认提交成员变更</el-button></template
-      ></el-dialog
-    >
+        >
+        <el-button type="primary" @click="confirm">确认提交成员变更</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
+
 <style scoped>
+.role-members-root {
+  display: grid;
+  gap: 12px;
+}
 .member-filter {
   display: flex;
-  gap: 12px;
-  margin: 18px 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .member-filter .el-input {
-  max-width: 320px;
+  max-width: 280px;
 }
-.el-pagination {
-  margin-top: 16px;
+.candidate-filter {
+  margin-bottom: 12px;
 }
 </style>

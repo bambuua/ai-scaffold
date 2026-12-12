@@ -100,7 +100,7 @@ public class DataScopeCommands {
     requireRole(id);
     if (type == null
         || draft == null
-        || draft.size() > 200
+        || draft.size() > DataScopeRule.MAX_RULES
         || pageNum < 1
         || pageSize < 1
         || pageSize > 50) throw new BusinessException(CommonCode.VALIDATION_ERROR, "预览范围或分页参数无效");
@@ -118,6 +118,36 @@ public class DataScopeCommands {
     return store.preview(type, ScopedReadService.resolve(selected, example), pageNum, pageSize);
   }
 
+  /**
+   * @param id 角色标识
+   * @param filter 已保存的规则维度、版本和筛选条件
+   * @return 当前分组明细，版本过期时不混入其他管理员的变更
+   */
+  @Transactional(readOnly = true)
+  public cn.aiplatform.shared.web.PageResult<ScopeStore.Member> members(
+      String id, ScopeStore.MemberFilter filter) {
+    actions.requireCurrent("rbac.role.read");
+    requireRole(id);
+    if (filter.revision() != roles.revision())
+      throw new BusinessException(CommonCode.ETAG_MISMATCH, "授权已变化，请重新读取");
+    if (filter.resourceType() == null
+        || filter.scopeKind() == null
+        || !Set.of(
+                DataScopeRule.ScopeKind.INSTANCE,
+                DataScopeRule.ScopeKind.INSTITUTION,
+                DataScopeRule.ScopeKind.DEPARTMENT)
+            .contains(filter.scopeKind())
+        || filter.pageNum() < 1
+        || filter.pageNum() > DataScopeRule.MAX_RULES
+        || !Set.of(20, 50, 100).contains(filter.pageSize())
+        || filter.excluded() == null
+        || filter.excluded().size() > DataScopeRule.MAX_RULES
+        || filter.keyword() == null
+        || filter.keyword().length() > 80)
+      throw new BusinessException(CommonCode.VALIDATION_ERROR, "分组或分页条件无效");
+    return store.members(id, filter);
+  }
+
   /** 角色规则与同一事务内读取的授权版本。 */
   public record View(
       List<DataScopeRule> rules,
@@ -125,7 +155,8 @@ public class DataScopeCommands {
       Map<String, String> anchorNames,
       Map<String, List<String>> grantedEndpoints,
       Set<DataScopeRule.ResourceType> openTypes,
-      Map<DataScopeRule.ResourceType, String> resourceTypes) {}
+      Map<DataScopeRule.ResourceType, String> resourceTypes,
+      int maxRules) {}
 
   /**
    * 读取角色的完整策略。
@@ -165,12 +196,19 @@ public class DataScopeCommands {
     ScopedReadService.ENDPOINTS.values().stream()
         .flatMap(List::stream)
         .forEach(type -> resourceTypes.put(type, type.label()));
-    return new View(rules, roles.revision(), names, endpoints, store.openTypes(id), resourceTypes);
+    return new View(
+        rules,
+        roles.revision(),
+        names,
+        endpoints,
+        store.openTypes(id),
+        resourceTypes,
+        DataScopeRule.MAX_RULES);
   }
 
   private static Set<String> anchors(List<DataScopeRule> rules, DataScopeRule.ScopeKind kind) {
     return rules.stream()
-        .filter(rule -> rule.scopeKind() == kind)
+        .filter(rule -> rule.scopeKind() == kind && !rule.anchorId().isEmpty())
         .map(DataScopeRule::anchorId)
         .collect(java.util.stream.Collectors.toSet());
   }
@@ -211,16 +249,19 @@ public class DataScopeCommands {
     if (revision != roles.revision())
       throw new BusinessException(CommonCode.ETAG_MISMATCH, "授权已变化，请重新读取");
     if (rules == null
-        || rules.size() > 200
+        || rules.size() > DataScopeRule.MAX_RULES
         || reason == null
         || reason.strip().length() < 2
         || reason.length() > 200)
-      throw new BusinessException(CommonCode.VALIDATION_ERROR, "最多200条规则，变更原因须为2至200字");
+      throw new BusinessException(
+          CommonCode.VALIDATION_ERROR, "最多" + DataScopeRule.MAX_RULES + "条规则，变更原因须为2至200字");
     var previous = Set.copyOf(store.rules(id));
-    for (var rule : rules) {
-      if (!previous.contains(rule)
-          && !rule.anchorId().isEmpty()
-          && !store.activeAnchor(rule.scopeKind().name(), rule.anchorId()))
+    var added = rules.stream().filter(r -> !previous.contains(r)).toList();
+    var removed = previous.stream().filter(r -> !rules.contains(r)).toList();
+    // 多个资源可以指向同一个锚点，按类别去重后一次校验。
+    for (var kind : DataScopeRule.ScopeKind.values()) {
+      var ids = anchors(added, kind);
+      if (!ids.isEmpty() && !store.allActive(kind.name(), ids))
         throw new BusinessException(CommonCode.VALIDATION_ERROR, "新增规则的目标不存在或未启用");
     }
     var oldOpen = store.openTypes(id);
@@ -230,7 +271,7 @@ public class DataScopeCommands {
     var authentication =
         org.springframework.security.core.context.SecurityContextHolder.getContext()
             .getAuthentication();
-    store.replace(id, rules, authentication.getName());
+    store.applyChanges(id, added, removed, authentication.getName());
     roles.advance();
     audit.record(
         AuditEvent.success(
@@ -240,9 +281,19 @@ public class DataScopeCommands {
             id,
             Map.of(
                 "added",
-                rules.stream().filter(r -> !previous.contains(r)).toList(),
+                auditGroups(added),
+                "affectedCount",
+                added.size()
+                    + removed.size()
+                    + java.util.stream.Stream.concat(oldOpen.stream(), newOpen.stream())
+                        .filter(type -> oldOpen.contains(type) != newOpen.contains(type))
+                        .count(),
+                "addedCount",
+                added.size(),
                 "removed",
-                previous.stream().filter(r -> !rules.contains(r)).toList(),
+                auditGroups(removed),
+                "removedCount",
+                removed.size(),
                 "beforeOpen",
                 oldOpen,
                 "afterOpen",
@@ -256,5 +307,27 @@ public class DataScopeCommands {
     var role = roles.find(id);
     if (role == null) throw new BusinessException(CommonCode.RESOURCE_NOT_FOUND, "角色不存在");
     return role;
+  }
+
+  /**
+   * 按完整规则维度归组，保留每个锚点，避免整批替换时重复字段撑满审计摘要。
+   *
+   * @param changes 单向增删差集
+   * @return 资源、规则、级联状态对应的目标集合
+   */
+  private static Map<String, List<String>> auditGroups(List<DataScopeRule> changes) {
+    return changes.stream()
+        .sorted(java.util.Comparator.comparing(DataScopeRule::anchorId))
+        .collect(
+            java.util.stream.Collectors.groupingBy(
+                r ->
+                    r.resourceType()
+                        + "/"
+                        + r.scopeKind()
+                        + "/"
+                        + (r.includeDescendants() ? "含下级" : "本级"),
+                java.util.TreeMap::new,
+                java.util.stream.Collectors.mapping(
+                    DataScopeRule::anchorId, java.util.stream.Collectors.toList())));
   }
 }

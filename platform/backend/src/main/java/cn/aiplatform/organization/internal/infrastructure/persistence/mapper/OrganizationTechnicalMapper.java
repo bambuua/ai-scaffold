@@ -47,7 +47,7 @@ public interface OrganizationTechnicalMapper {
    * @param code 已定义响应码或规范化业务编码，具体由方法契约限定。
    */
   @Select(
-      "SELECT COUNT(*) FROM sys_org_dictionary WHERE kind=#{kind} AND code=#{code} AND enabled=TRUE")
+      "SELECT COUNT(*) FROM sys_org_dictionary WHERE deleted_at IS NULL AND kind=#{kind} AND code=#{code} AND enabled=TRUE")
   int validType(@Param("kind") String kind, @Param("code") String code);
 
   /**

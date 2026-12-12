@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 import { request, write } from '../../../shared/http/client'
 import { brandImageUrl, loadBrandImages, type BrandImage } from '../../../shared/http/branding'
 import { canApi } from '../../authorization/composables/useAccess'
@@ -91,55 +92,55 @@ onUnmounted(clearPreview)
 </script>
 
 <template>
-  <section>
-    <h2>品牌图片</h2>
-    <div class="workbench-panel">
-      <el-alert v-if="loadError" :title="loadError" type="error" :closable="false" />
-      <el-button v-if="loadError" @click="load">重试</el-button>
-      <el-table :data="rows" row-key="key">
-        <el-table-column prop="label" label="配置项" />
-        <el-table-column label="当前位置">
-          <template #default="{ row }">{{
-            row.key === 'brand.logo' ? '登录页和平台导航栏' : '登录页'
-          }}</template>
-        </el-table-column>
-        <el-table-column label="当前图片">
-          <template #default="{ row }">
-            <img
-              v-if="row.configured"
-              :src="brandImageUrl(row)"
-              :alt="row.label"
-              class="brand-preview"
-            />
-            <span v-else>系统默认</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="190">
-          <template #default="{ row }">
-            <el-button
-              v-if="canApi('PUT', '/api/v1/settings/branding/{slot}/image')"
-              link
-              type="primary"
-              @click="open(row, false)"
-              >更换图片</el-button
-            >
-            <el-button
-              v-if="row.configured && canApi('POST', '/api/v1/settings/branding/{slot}/reset')"
-              link
-              @click="open(row, true)"
-              >恢复默认</el-button
-            >
-          </template>
-        </el-table-column>
-      </el-table>
+  <section class="workbench-panel">
+    <div class="brand-section-head">
+      <h2>品牌图片</h2>
     </div>
+    <StateBanner :message="loadError" show-retry @retry="load" />
+    <el-table :data="rows" row-key="key">
+      <el-table-column prop="label" label="配置项" min-width="150" />
+      <el-table-column label="当前位置" min-width="160">
+        <template #default="{ row }">{{
+          row.key === 'brand.logo' ? '登录页和平台导航栏' : '登录页'
+        }}</template>
+      </el-table-column>
+      <el-table-column label="当前图片" min-width="150">
+        <template #default="{ row }">
+          <img
+            v-if="row.configured"
+            :src="brandImageUrl(row)"
+            :alt="row.label"
+            class="brand-preview"
+          />
+          <el-tag v-else type="info" effect="plain">系统默认</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" width="180" fixed="right">
+        <template #default="{ row }">
+          <el-button
+            v-if="canApi('PUT', '/api/v1/settings/branding/{slot}/image')"
+            link
+            type="primary"
+            @click="open(row, false)"
+            >更换图片</el-button
+          >
+          <el-button
+            v-if="row.configured && canApi('POST', '/api/v1/settings/branding/{slot}/reset')"
+            link
+            @click="open(row, true)"
+            >恢复默认</el-button
+          >
+        </template>
+      </el-table-column>
+    </el-table>
+
     <el-dialog
       :model-value="!!current"
       :title="(restoring ? '恢复默认 · ' : '更换图片 · ') + (current?.label || '')"
       width="min(600px, 92vw)"
       @close="close"
     >
-      <el-alert v-if="error" :title="error" type="error" :closable="false" />
+      <StateBanner :message="error" />
       <el-form v-if="current" label-position="top" @submit.prevent="save">
         <el-form-item v-if="!restoring" label="图片" required>
           <input
@@ -148,7 +149,9 @@ onUnmounted(clearPreview)
             accept="image/png,image/jpeg"
             @change="select"
           />
-          <p>支持 PNG、JPEG，最大 {{ current.maxBytes / (1024 * 1024) }} MiB。</p>
+          <p class="muted" style="margin: 6px 0 0; font-size: 12.5px">
+            支持 PNG、JPEG，最大 {{ current.maxBytes / (1024 * 1024) }} MiB。
+          </p>
           <img v-if="preview" :src="preview" alt="新图片预览" class="upload-preview" />
         </el-form-item>
         <el-form-item label="变更原因" required>
@@ -167,15 +170,35 @@ onUnmounted(clearPreview)
 </template>
 
 <style scoped>
+.brand-section-head {
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--weak-border);
+}
+.brand-section-head h2 {
+  margin: 0;
+  font-size: var(--ui-section-title-size);
+  font-weight: 650;
+  color: var(--text);
+}
 .brand-preview {
   width: 96px;
-  height: 48px;
+  height: 44px;
   object-fit: contain;
   display: block;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--workbench-subtle);
 }
 .upload-preview {
   width: 100%;
   max-height: 220px;
   object-fit: contain;
+  margin-top: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--workbench-subtle);
 }
 </style>

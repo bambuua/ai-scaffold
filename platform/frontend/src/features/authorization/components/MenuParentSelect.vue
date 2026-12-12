@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 import { menuChildren, menuPage, menuDetail } from '../api'
 import type { MenuNode, MenuType } from '../types'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 interface Option {
   id: string
   name: string
@@ -138,7 +139,7 @@ onMounted(cacheCurrent)
       @change="selectValue"
     />
     <p class="field-hint">仅可选择合法类型及启用的上级；自身和全部下级不可选。</p>
-    <el-alert v-if="error" :title="error" type="error" :closable="false" />
+    <StateBanner :message="error" />
   </div>
 </template>
 <style scoped>

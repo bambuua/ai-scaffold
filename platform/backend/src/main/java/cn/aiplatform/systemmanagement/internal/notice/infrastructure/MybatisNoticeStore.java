@@ -30,8 +30,8 @@ public class MybatisNoticeStore implements NoticeStore {
   }
 
   @Override
-  public boolean deleteWithdrawn(String id, long version, LocalDateTime now) {
-    return mapper.deleteWithdrawn(id, version, now) == 1;
+  public boolean deleteInactive(String id, long version, LocalDateTime now) {
+    return mapper.deleteInactive(id, version, now) == 1;
   }
 
   @Override

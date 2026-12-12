@@ -70,4 +70,25 @@ public interface DictionaryStore {
    * @return 是否命中版本
    */
   boolean update(Item item);
+
+  /**
+   * @param kind 字典类型编码
+   * @return 锁定后仍可维护的类型
+   */
+  Type lockType(String kind);
+
+  /**
+   * @param kind 类型编码
+   * @param version 原版本
+   * @return 是否成功删除空类型
+   */
+  boolean deleteEmptyType(String kind, long version);
+
+  /**
+   * @param kind 类型编码
+   * @param code 条目编码
+   * @param version 原版本
+   * @return 是否成功删除未引用的条目
+   */
+  boolean deleteUnusedItem(String kind, String code, long version);
 }

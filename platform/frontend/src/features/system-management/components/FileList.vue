@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import PageTitleBar from '../../../shared/ui/PageTitleBar.vue'
-import { displayTime, utcLocalFromInput } from '../../../shared/time'
 import { ref, watch } from 'vue'
 import { ElMessageBox } from 'element-plus'
+import PageTitleBar from '../../../shared/ui/PageTitleBar.vue'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
+import { displayTime, utcLocalFromInput } from '../../../shared/time'
 import { download, write } from '../../../shared/http/client'
 import { fileList, fileNoticeReferences, upload, type FileEntry, type Notice } from '../api/system'
 import { can, canApi } from '../../authorization/composables/useAccess'
@@ -32,6 +33,13 @@ const noticeStatuses = {
   EXPIRED: '已过期',
 }
 let referencesQuery = 0
+
+function statusTagType(value: FileEntry['status']): 'success' | 'warning' | 'danger' | 'info' {
+  if (value === 'READY') return 'success'
+  if (value === 'PENDING' || value === 'DELETE_PENDING') return 'warning'
+  if (value === 'FAILED') return 'danger'
+  return 'info'
+}
 
 /** 只请求当前弹窗内的通知引用，忽略较早的分页响应。 */
 async function loadReferences(row: FileEntry, pageNum: number) {
@@ -83,7 +91,7 @@ const statuses = {
   DELETE_PENDING: '待清理',
   DELETED: '已删除',
 }
-const mediaTypes = {
+const mediaTypes: Record<string, string> = {
   'image/png': 'PNG',
   'image/jpeg': 'JPEG',
   'image/gif': 'GIF',
@@ -173,8 +181,15 @@ watch(page, load, { immediate: true })
 </script>
 
 <template>
-  <section>
-    <PageTitleBar :title="manage ? '文件管理' : '我的文件'">
+  <section class="page-content">
+    <PageTitleBar
+      :title="manage ? '文件管理' : '我的文件'"
+      :subtitle="
+        manage
+          ? '统一查看平台上传文件、通知引用关系与异步存储清理状态'
+          : '管理个人上传的附件与文档资源，支持安全下载与删除'
+      "
+    >
       <template #actions>
         <el-button v-if="!manage" type="primary" @click="showUpload = true">上传文件</el-button>
       </template>
@@ -184,9 +199,9 @@ watch(page, load, { immediate: true })
         <el-input
           v-model="keyword"
           clearable
+          class="filter-keyword"
           aria-label="文件名"
           placeholder="按文件名筛选"
-          style="width: 230px"
           @clear="search"
           @keyup.enter="search"
         />
@@ -216,25 +231,39 @@ watch(page, load, { immediate: true })
           />
         </el-select>
         <div class="file-date-filters">
-          <label>创建日期起 <input v-model="from" type="date" @change="search" /></label>
-          <label
+          <label class="file-date-label"
+            >创建日期起 <input v-model="from" type="date" @change="search"
+          /></label>
+          <label class="file-date-label"
             >创建日期止（不含当日） <input v-model="until" type="date" @change="search"
           /></label>
         </div>
-        <el-button @click="search">查询</el-button>
+        <el-button type="primary" @click="search">查询</el-button>
       </div>
-      <el-alert v-if="error" :title="error" type="error" :closable="false" />
-      <el-button v-if="error" @click="load">重试</el-button>
+      <StateBanner :message="error" show-retry @retry="load" />
       <el-table max-height="var(--ui-list-max-height)" :data="rows" row-key="id">
-        <el-table-column prop="name" label="名称" />
-        <el-table-column v-if="manage" label="上传账号">
-          <template #default="{ row }">{{ row.ownerUsername || '账号不可解析' }}</template>
-        </el-table-column>
-        <el-table-column prop="mediaType" label="类型" />
-        <el-table-column prop="byteSize" label="字节数" />
-        <el-table-column label="引用数">
+        <el-table-column prop="name" label="名称" min-width="180" show-overflow-tooltip />
+        <el-table-column v-if="manage" label="上传账号" min-width="140">
           <template #default="{ row }">
-            {{ row.referenceCount }}
+            <span v-if="row.ownerUsername" class="code-pill">{{ row.ownerUsername }}</span>
+            <span v-else class="muted">账号不可解析</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="mediaType" label="类型" min-width="110">
+          <template #default="{ row }">
+            <el-tag type="info" effect="plain">{{
+              mediaTypes[row.mediaType] || row.mediaType
+            }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="byteSize" label="字节数" width="110" align="right">
+          <template #default="{ row }">
+            <span class="tabular-num">{{ row.byteSize }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="引用数" min-width="140">
+          <template #default="{ row }">
+            <span class="tabular-num">{{ row.referenceCount }}</span>
             <el-button
               v-if="
                 manage &&
@@ -243,17 +272,21 @@ watch(page, load, { immediate: true })
                 canApi('GET', '/api/v1/files/{id}/notice-references')
               "
               link
+              type="primary"
+              style="margin-inline-start: 6px"
               @click="loadReferences(row, 1)"
               >查看通知引用</el-button
             >
           </template>
         </el-table-column>
-        <el-table-column v-if="manage" label="清理记录" min-width="245">
+        <el-table-column v-if="manage" label="清理记录" min-width="240">
           <template #default="{ row }">
-            <div v-if="row.cleanupAttempts">
+            <div v-if="row.cleanupAttempts" class="cleanup-meta">
               <div>已尝试 {{ row.cleanupAttempts }} 次 · {{ displayTime(row.cleanupLastAt) }}</div>
-              <div v-if="row.cleanupError">存储删除失败</div>
-              <div v-if="row.cleanupNextAt">下次尝试 {{ displayTime(row.cleanupNextAt) }}</div>
+              <div v-if="row.cleanupError" class="cleanup-err">存储删除失败</div>
+              <div v-if="row.cleanupNextAt" class="muted">
+                下次尝试 {{ displayTime(row.cleanupNextAt) }}
+              </div>
               <el-button
                 v-if="row.cleanupError && canApi('POST', '/api/v1/files/{id}/cleanup-retry')"
                 link
@@ -263,18 +296,22 @@ watch(page, load, { immediate: true })
                 >重试清理</el-button
               >
             </div>
-            <span v-else>—</span>
+            <span v-else class="muted">—</span>
           </template>
         </el-table-column>
-        <el-table-column label="上传时间"
-          ><template #default="{ row }">{{ displayTime(row.createdAt) }}</template></el-table-column
-        >
-        <el-table-column label="状态"
-          ><template #default="{ row }">{{
-            statuses[(row as FileEntry).status]
-          }}</template></el-table-column
-        >
-        <el-table-column v-if="!manage" label="操作" width="140">
+        <el-table-column label="上传时间" min-width="165">
+          <template #default="{ row }">
+            <span class="tabular-num">{{ displayTime(row.createdAt) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="105">
+          <template #default="{ row }">
+            <el-tag :type="statusTagType((row as FileEntry).status)" effect="plain">
+              {{ statuses[(row as FileEntry).status] }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column v-if="!manage" label="操作" width="140" fixed="right">
           <template #default="{ row }">
             <el-button v-if="row.status === 'READY'" link type="primary" @click="action(row, false)"
               >下载</el-button
@@ -296,20 +333,23 @@ watch(page, load, { immediate: true })
         layout="total, prev, pager, next"
       />
     </div>
+
     <el-dialog v-model="referencesOpen" title="通知引用" width="min(620px, 92vw)">
-      <p>{{ referenceFile?.name }}</p>
-      <el-alert v-if="referencesError" :title="referencesError" type="error" :closable="false" />
+      <p style="margin-top: 0"><strong>{{ referenceFile?.name }}</strong></p>
+      <StateBanner :message="referencesError" />
       <el-table
-        v-else
+        v-if="!referencesError"
         v-loading="referencesLoading"
         :data="references"
         empty-text="暂无可查看的通知引用"
       >
         <el-table-column prop="title" label="通知标题" />
-        <el-table-column label="状态">
-          <template #default="{ row }">{{
-            noticeStatuses[row.status as Notice['status']]
-          }}</template>
+        <el-table-column label="状态" width="110">
+          <template #default="{ row }">
+            <el-tag type="info" effect="plain">
+              {{ noticeStatuses[row.status as Notice['status']] }}
+            </el-tag>
+          </template>
         </el-table-column>
       </el-table>
       <el-pagination
@@ -318,14 +358,18 @@ watch(page, load, { immediate: true })
         :page-size="20"
         :total="referencesTotal"
         layout="prev, pager, next"
+        style="margin-top: 12px"
         @current-change="
           (pageNum: number) => referenceFile && loadReferences(referenceFile, pageNum)
         "
       />
     </el-dialog>
+
     <el-dialog v-model="showUpload" title="上传文件" width="min(520px, 92vw)">
-      <el-alert v-if="uploadError" :title="uploadError" type="error" :closable="false" />
-      <p>文件必选，最大 20 MiB。支持 PNG、JPEG、GIF、PDF、TXT、CSV 和 XLSX。</p>
+      <StateBanner :message="uploadError" />
+      <p class="muted" style="margin-top: 0">
+        文件必选，最大 20 MiB。支持 PNG、JPEG、GIF、PDF、TXT、CSV 和 XLSX。
+      </p>
       <input
         type="file"
         aria-label="选择文件"
@@ -333,6 +377,7 @@ watch(page, load, { immediate: true })
         @change="select"
       />
       <template #footer>
+        <el-button @click="showUpload = false">取消</el-button>
         <el-button type="primary" :disabled="!selected" :loading="uploading" @click="send"
           >上传</el-button
         >
@@ -340,3 +385,21 @@ watch(page, load, { immediate: true })
     </el-dialog>
   </section>
 </template>
+
+<style scoped>
+.file-date-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cleanup-meta {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.cleanup-err {
+  color: var(--badge-danger-text);
+  font-weight: 500;
+}
+</style>

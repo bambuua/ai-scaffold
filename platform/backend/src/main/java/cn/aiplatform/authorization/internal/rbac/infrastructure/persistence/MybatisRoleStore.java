@@ -110,6 +110,7 @@ public class MybatisRoleStore implements RoleStore {
     relations.deletePermissions(id);
     relations.deleteApis(id);
     relations.deleteDataScopes(id);
+    relations.deleteResourceGrants(id);
     relations.deleteOpenScopes(id);
   }
 

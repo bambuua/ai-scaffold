@@ -56,7 +56,7 @@ test('从通知管理发布后可在个人收件箱显式标记已读', async ({
   await withdrawal.getByRole('textbox').fill('隔离验收撤回')
   await withdrawal.getByRole('button', { name: '确认撤回' }).click()
   await row.getByRole('button', { name: '删除', exact: true }).click()
-  const removal = page.getByRole('dialog', { name: '删除通知 · ' + subject })
+  const removal = page.getByRole('dialog', { name: '删除通知' })
   await removal.getByRole('textbox').fill('隔离验收删除')
   await removal.getByRole('button', { name: '删除通知' }).click()
   await expect(row).toHaveCount(0)
@@ -88,7 +88,8 @@ test('新增并编辑字典类型，保存后保持选中类型', async ({ page 
   await typeActions.getByRole('button', { name: '新增类型', exact: true }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: '类型名称' }).fill('验收自定义类型')
-  await dialog.getByRole('textbox', { name: '类型编码' }).fill('QA_' + Date.now())
+  const typeCode = 'QA_' + Date.now()
+  await dialog.getByRole('textbox', { name: '类型编码' }).fill(typeCode)
   await dialog.getByRole('button', { name: '保存' }).click()
   await expect(page.getByRole('heading', { name: '验收自定义类型字典项' })).toBeVisible()
   await typeActions.getByRole('button', { name: '编辑类型' }).click()
@@ -103,6 +104,39 @@ test('新增并编辑字典类型，保存后保持选中类型', async ({ page 
   await dialog.getByRole('button', { name: '保存' }).click()
   const item = page.getByRole('row').filter({ hasText: '验收自定义条目' })
   await expect(item).toContainText('未接入统计')
+  const deleteType = typeActions.getByRole('button', { name: '删除类型' })
+  await deleteType.click()
+  await dialog.getByRole('textbox', { name: '删除原因' }).fill('禁止删除非空类型')
+  await dialog.getByRole('button', { name: '删除类型' }).click()
+  await expect(dialog).toContainText('该类型下仍有字典项')
+  await dialog.getByRole('button', { name: '取消' }).click()
+  await item.getByRole('button', { name: '删除' }).click()
+  await expect(dialog.getByRole('button', { name: '删除条目' })).toBeDisabled()
+  await dialog.getByRole('textbox', { name: '删除原因' }).fill('清理测试条目')
+  await dialog.getByRole('button', { name: '删除条目' }).click()
+  await expect(item).toHaveCount(0)
+  await deleteType.click()
+  await dialog.getByRole('textbox', { name: '删除原因' }).fill('清理空类型')
+  await dialog.getByRole('button', { name: '删除类型' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: '验收改名类型字典项' })).toHaveCount(0)
+  // 列表隐藏机器标识，仍能按对象追溯同一条字典记录。
+  await page.goto(base + '/#/audit-logs')
+  await page.getByRole('textbox', { name: '目标对象' }).fill(typeCode + ':CUSTOM')
+  const filtered = page.waitForResponse(
+    (r) => new URL(r.url()).searchParams.get('objectId') === typeCode + ':CUSTOM',
+  )
+  await page.getByRole('button', { name: '查询', exact: true }).click()
+  expect((await filtered).status()).toBe(200)
+  await expect(page.getByRole('columnheader', { name: '对象 ID' })).toHaveCount(0)
+  await expect(page.locator('tbody tr:visible')).toHaveCount(2)
+  await page
+    .getByRole('row')
+    .filter({ hasText: '删除字典条目' })
+    .getByRole('button', { name: '查看' })
+    .click()
+  await expect(page.getByRole('dialog', { name: '审计详情' })).toContainText(typeCode + ':CUSTOM')
+  await expect(page.getByRole('dialog', { name: '审计详情' })).toContainText('清理测试条目')
 })
 
 test('更换品牌图片后登录页可见并能恢复默认', async ({ page, browser }) => {
@@ -157,4 +191,128 @@ test('更换品牌图片后登录页可见并能恢复默认', async ({ page, br
   } finally {
     await anonymous.close()
   }
+})
+
+test('通知删除受状态保护且长标题不会撑宽弹窗', async ({ page }) => {
+  page.setDefaultTimeout(5000)
+  await login(page, 'system-notices')
+  await page.getByRole('button', { name: '创建草稿' }).waitFor()
+  const key = 'N' + Date.now()
+  const title = key + 'X'.repeat(103)
+  const result = await page.evaluate(async (title) => {
+    const csrf = (await (await fetch('/api/v1/session/csrf')).json()).data
+    const change = async (path: string, method: string, version?: number, body?: unknown) => {
+      const res = await fetch('/api/v1/notices' + path, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          [csrf.headerName]: csrf.token,
+          ...(version ? { 'If-Match': '"' + version + '"' } : {}),
+        },
+        body: JSON.stringify(body),
+      })
+      return { status: res.status, data: (await res.json().catch(() => null))?.data }
+    }
+    const draft = {
+      title,
+      body: '隔离通知删除验证',
+      bodyFormat: 'TEXT',
+      audience: 'ALL',
+      users: [],
+      fileIds: [],
+    }
+    const created = await change('', 'POST', undefined, draft)
+    const notice = created.data.notice
+    const path = '/' + notice.id
+    await change(path + '/publish', 'POST', notice.version)
+    const live = await change(path, 'DELETE', notice.version + 1, { reason: '禁止直接删除' })
+    await change(path + '/withdraw', 'POST', notice.version + 1, { reason: '测试长标题' })
+    await change('', 'POST', undefined, { ...draft, title: '草稿' + title })
+    const timed = await change('', 'POST', undefined, {
+      ...draft,
+      title: '限时' + title,
+      expiresAt: new Date(Date.now() + 2500).toISOString().slice(0, 19),
+    })
+    const expiring = timed.data.notice
+    await change('/' + expiring.id + '/publish', 'POST', expiring.version)
+    return live.status
+  }, title)
+  expect(result).toBe(409)
+  await page.reload()
+  for (const prefix of ['已撤回', '草稿', '已过期']) {
+    if (prefix === '已过期') {
+      await expect
+        .poll(
+          async () => {
+            await page.reload()
+            await page.getByRole('button', { name: '创建草稿' }).waitFor()
+            return page
+              .getByRole('row')
+              .filter({ hasText: key })
+              .filter({ has: page.getByText(prefix, { exact: true }) })
+              .count()
+          },
+          { timeout: 10000 },
+        )
+        .toBe(1)
+    }
+    const row = page
+      .getByRole('row')
+      .filter({ hasText: key })
+      .filter({ has: page.getByText(prefix, { exact: true }) })
+    await row.getByRole('button', { name: '删除', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: /删除通知/ })
+    await expect(dialog).toBeVisible()
+    await expect
+      .poll(() =>
+        dialog.locator('.el-dialog').evaluate((el) => {
+          const rect = el.getBoundingClientRect()
+          return (
+            rect.width <= 441 &&
+            rect.left >= 0 &&
+            rect.right <= window.innerWidth &&
+            [el, ...el.querySelectorAll('.el-dialog__body,.delete-content,strong')].every(
+              (node) => node.scrollWidth <= node.clientWidth + 1,
+            )
+          )
+        }),
+      )
+      .toBe(true)
+    await dialog.getByRole('textbox').fill('隔离删除验证')
+    await dialog.getByRole('button', { name: '删除通知' }).click()
+    await expect(row).toHaveCount(0)
+  }
+})
+
+test('内置类型和已被机构引用的字典项受保护', async ({ page }) => {
+  await login(page, 'system-dictionaries')
+  await page.getByRole('heading', { name: '机构类型字典项' }).waitFor()
+  const result = await page.evaluate(async () => {
+    const csrf = (await (await fetch('/api/v1/session/csrf')).json()).data
+    const headers = { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token }
+    const code = 'REF_' + Date.now()
+    const create = await fetch('/api/v1/institutions', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ code, name: code, typeCode: 'BRANCH', sortOrder: 0 }),
+    })
+    const remove = async (url: string) =>
+      (
+        await fetch('/api/v1/' + url, {
+          method: 'DELETE',
+          headers: { ...headers, 'If-Match': '"1"' },
+          body: JSON.stringify({ reason: '引用保护测试' }),
+        })
+      ).status
+    return [
+      create.status,
+      await remove('dictionary-types/INSTITUTION'),
+      await remove('dictionaries/INSTITUTION/items/BRANCH'),
+    ]
+  })
+  expect(result).toEqual([201, 409, 409])
+  await page.reload()
+  await expect(
+    page.getByRole('row').filter({ hasText: 'BRANCH' }).getByRole('button', { name: '删除' }),
+  ).toBeDisabled()
 })

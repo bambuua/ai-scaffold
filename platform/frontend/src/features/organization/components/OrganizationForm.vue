@@ -4,7 +4,9 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { create, update } from '../api/organization'
 import type { Kind, Organization, OrganizationInput, DictionaryOption } from '../types/organization'
 import OrganizationSelector from './OrganizationSelector.vue'
-import UserSelector from '../../user/components/UserSelector.vue'
+import UserTablePicker from '../../user/components/UserTablePicker.vue'
+import { user } from '../../user/api/user'
+import type { UserAccount } from '../../user/types/user'
 const props = defineProps<{
   kind: Kind
   item?: Organization
@@ -21,7 +23,15 @@ const form = reactive<OrganizationInput>({
   name: props.item?.name || '',
   institutionId: props.item?.institutionId || props.institutionId || null,
   parentId: props.item?.parentId || props.parentId || null,
-  typeCode: props.item?.typeCode || (props.kind === 'INSTITUTION' ? 'HEADQUARTERS' : null),
+  // 默认类型删除或停用后，要求明确选择其他有效类型。
+  typeCode:
+    props.item?.typeCode ??
+    (props.kind === 'INSTITUTION' &&
+    props.dictionaries.some(
+      (option) => option.kind === 'INSTITUTION' && option.code === 'HEADQUARTERS' && option.enabled,
+    )
+      ? 'HEADQUARTERS'
+      : null),
   shortName: props.item?.shortName || null,
   managerUserId: props.item?.managerUserId || null,
   contactName: props.item?.contactName || null,
@@ -29,6 +39,33 @@ const form = reactive<OrganizationInput>({
   description: props.item?.description || null,
   sortOrder: props.item?.sortOrder || 0,
 })
+const manager = ref<UserAccount[]>([])
+const managerLoading = ref(false)
+const managerError = ref('')
+
+/** 回显失败时保留原标识，只有明确选择或清空才改变表单。 */
+async function resolveManager() {
+  const id = form.managerUserId
+  if (!id) return
+  managerLoading.value = true
+  managerError.value = ''
+  try {
+    const account = await user(id)
+    if (form.managerUserId === id) manager.value = [account]
+  } catch {
+    managerError.value = '原负责人资料暂不可见，未更换时保留原负责人。'
+  } finally {
+    managerLoading.value = false
+  }
+}
+void resolveManager()
+
+function changeManager(accounts: UserAccount[]) {
+  manager.value = accounts
+  form.managerUserId = accounts[0]?.id ?? null
+  managerError.value = ''
+}
+
 /** 切换所属机构后清除旧部门上级，防止跨机构提交。 */
 watch(
   () => form.institutionId,
@@ -137,7 +174,20 @@ async function save() {
           ><el-input v-model="form.contactPhone" maxlength="32"
         /></el-form-item>
       </div>
-      <el-form-item label="负责人"><UserSelector v-model="form.managerUserId" /></el-form-item
+      <el-form-item label="负责人">
+        <UserTablePicker
+          single
+          title="选择负责人"
+          :disabled="busy || managerLoading"
+          :model-value="manager"
+          @update:model-value="changeManager"
+        />
+        <span v-if="managerLoading">正在读取负责人…</span>
+        <div v-if="managerError">
+          {{ managerError }}
+          <el-button link @click="resolveManager">重新加载</el-button>
+          <el-button link @click="changeManager([])">清空负责人</el-button>
+        </div> </el-form-item
       ><el-form-item label="描述"
         ><el-input
           v-model="form.description"

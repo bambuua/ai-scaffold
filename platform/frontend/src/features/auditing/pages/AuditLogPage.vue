@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import PageTitleBar from '../../../shared/ui/PageTitleBar.vue'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import PageTitleBar from '../../../shared/ui/PageTitleBar.vue'
+import MetricStrip, { type MetricItem } from '../../../shared/ui/MetricStrip.vue'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 import { request } from '../../../shared/http/client'
 import { canApi } from '../../authorization/composables/useAccess'
 import { auditActor, auditModule } from '../audit-display'
@@ -82,6 +84,46 @@ const detailError = ref('')
 const copied = ref(false)
 let sequence = 0
 let detailSequence = 0
+
+function outcomeTagType(result: string): 'success' | 'warning' | 'danger' | 'info' {
+  if (result === 'SUCCESS') return 'success'
+  if (result === 'REJECTED') return 'warning'
+  if (result === 'FAILED') return 'danger'
+  return 'info'
+}
+
+const metrics = computed<MetricItem[]>(() => {
+  const pageSuccess = rows.value.filter((row) => row.result === 'SUCCESS').length
+  const pageRisk = rows.value.filter(
+    (row) => row.result === 'REJECTED' || row.result === 'FAILED',
+  ).length
+  return [
+    {
+      label: '匹配日志总数',
+      value: total.value,
+      hint: '默认窗口为近 24 小时',
+      tone: 'brand',
+    },
+    {
+      label: '本页成功操作',
+      value: pageSuccess,
+      hint: `本页共展示 ${rows.value.length} 条记录`,
+      tone: 'success',
+    },
+    {
+      label: '本页拒绝 / 失败',
+      value: pageRisk,
+      hint: pageRisk > 0 ? '建议抽屉核查追踪 ID 与原因' : '当前页无拒绝或失败记录',
+      tone: pageRisk > 0 ? 'warning' : 'default',
+    },
+    {
+      label: '纳管审计模块',
+      value: modules.value.length,
+      hint: '支持对象 ID 与追踪 ID 精确回溯',
+      tone: 'default',
+    },
+  ]
+})
 
 async function load() {
   const id = ++sequence
@@ -165,8 +207,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <section>
-    <PageTitleBar title="操作审计" />
+  <section class="page-content">
+    <PageTitleBar
+      title="操作审计"
+      subtitle="按类别、结果、模块、对象 ID 与追踪 ID 精准检索平台安全与业务操作留痕"
+    />
+    <MetricStrip :items="metrics" />
     <div class="workbench-panel">
       <form class="workbench-filters" @submit.prevent="search">
         <el-select
@@ -208,7 +254,7 @@ onMounted(() => {
           v-model="draft.objectId"
           class="filter-keyword"
           aria-label="目标对象"
-          placeholder="从业务记录复制对象 ID"
+          placeholder="按对象 ID 查关联操作"
           maxlength="128"
           clearable
         />
@@ -220,52 +266,67 @@ onMounted(() => {
           maxlength="64"
           clearable
         />
-        <label>起始 <input v-model="draft.from" type="datetime-local" /></label>
-        <label>截止 <input v-model="draft.until" type="datetime-local" /></label>
+        <label class="audit-time-field"
+          >起始 <input v-model="draft.from" type="datetime-local"
+        /></label>
+        <label class="audit-time-field"
+          >截止 <input v-model="draft.until" type="datetime-local"
+        /></label>
         <el-button native-type="submit" type="primary">查询</el-button>
         <el-button @click="reset">重置</el-button>
       </form>
-      <p class="muted">
-        筛选项均可留空。不选时间时查询最近 24 小时，单次最多 31 天。对象 ID 和追踪 ID 支持精确查询。
+      <p class="muted audit-hint">
+        筛选项均可留空。不选时间时查询最近 24 小时，单次最多 31 天。对象 ID
+        可查同一业务记录的历次操作，追踪 ID 可查同一次请求。
       </p>
-      <el-alert v-if="error" :title="error" :closable="false" type="error" />
-      <el-button v-if="error" @click="load">重试</el-button>
-      <el-table max-height="var(--ui-list-max-height)"
+      <StateBanner :message="error" show-retry @retry="load" />
+      <el-table
         v-loading="busy"
+        max-height="var(--ui-list-max-height)"
         :data="rows"
         row-key="id"
         empty-text="没有匹配记录，可重置条件后重试"
       >
-        <el-table-column label="操作时间" min-width="175"
-          ><template #default="{ row }">{{
-            displayTime(row.occurredAt)
-          }}</template></el-table-column
-        >
-        <el-table-column label="类别" width="105"
-          ><template #default="{ row }">{{ categories[row.category] }}</template></el-table-column
-        >
-        <el-table-column label="模块" min-width="125"
-          ><template #default="{ row }">{{ auditModule(row.module) }}</template></el-table-column
-        >
+        <el-table-column label="操作时间" min-width="175">
+          <template #default="{ row }">
+            <span class="tabular-num">{{ displayTime(row.occurredAt) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="类别" width="105">
+          <template #default="{ row }">
+            <el-tag type="info" effect="plain">{{
+              categories[row.category] || row.category
+            }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="模块" min-width="125">
+          <template #default="{ row }">{{ auditModule(row.module) }}</template>
+        </el-table-column>
         <el-table-column label="操作说明" min-width="175" show-overflow-tooltip>
           <template #default="{ row }">{{ actionLabels[row.id] }}</template>
         </el-table-column>
-        <el-table-column label="操作者" min-width="150" show-overflow-tooltip
-          ><template #default="{ row }">{{
+        <el-table-column label="操作者" min-width="150" show-overflow-tooltip>
+          <template #default="{ row }">{{
             auditActor(row.actor, actorAccounts[row.actor])
-          }}</template></el-table-column
-        >
-        <el-table-column prop="objectId" label="对象 ID" min-width="145" show-overflow-tooltip />
-        <el-table-column label="结果" width="95"
-          ><template #default="{ row }">{{
-            outcomes[row.result] || row.result
-          }}</template></el-table-column
-        >
-        <el-table-column prop="traceId" label="追踪 ID" min-width="145" show-overflow-tooltip />
+          }}</template>
+        </el-table-column>
+        <el-table-column label="结果" width="95">
+          <template #default="{ row }">
+            <el-tag :type="outcomeTagType(row.result)" effect="plain">
+              {{ outcomes[row.result] || row.result }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="追踪 ID" min-width="145" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span v-if="row.traceId" class="code-pill">{{ row.traceId }}</span>
+            <span v-else class="muted">—</span>
+          </template>
+        </el-table-column>
         <el-table-column v-if="canApi('GET', '/api/v1/audit-logs/{id}')" label="操作" width="90">
-          <template #default="{ row }"
-            ><el-button type="primary" link @click="show(row)">查看</el-button></template
-          >
+          <template #default="{ row }">
+            <el-button type="primary" link @click="show(row)">查看</el-button>
+          </template>
         </el-table-column>
       </el-table>
       <el-pagination
@@ -277,18 +338,22 @@ onMounted(() => {
         @change="load"
       />
     </div>
-    <el-dialog v-model="detailOpen" title="审计详情" width="min(640px, 92vw)">
-      <el-alert v-if="detailError" :title="detailError" :closable="false" type="error" />
-      <p v-if="detailBusy" role="status">正在读取审计记录…</p>
+    <el-drawer v-model="detailOpen" title="审计详情" size="min(640px, 100vw)">
+      <StateBanner :message="detailError" />
+      <p v-if="detailBusy" class="muted" role="status">正在读取审计记录…</p>
       <div v-if="detail" class="audit-detail">
-        <dl>
+        <dl class="audit-kv-grid">
           <dt>操作说明</dt>
           <dd>
             {{ detail.actionLabel }} ·
-            {{ outcomes[detail.result] || detail.result }}
+            <el-tag :type="outcomeTagType(detail.result)" effect="plain" size="small">
+              {{ outcomes[detail.result] || detail.result }}
+            </el-tag>
           </dd>
           <dt>动作码</dt>
-          <dd>{{ detail.action }}</dd>
+          <dd>
+            <span class="code-pill">{{ detail.action }}</span>
+          </dd>
           <dt>操作原因</dt>
           <dd class="audit-reason">
             {{
@@ -303,42 +368,105 @@ onMounted(() => {
           <dt>操作者</dt>
           <dd>{{ auditActor(detail.actor, detail.actorAccount) }}</dd>
           <dt>时间</dt>
-          <dd>{{ displayTime(detail.occurredAt) }}</dd>
+          <dd class="tabular-num">{{ displayTime(detail.occurredAt) }}</dd>
           <dt>对象</dt>
-          <dd>{{ detail.objectType || '—' }} {{ detail.objectId }}</dd>
-          <dt>追踪 ID</dt>
           <dd>
-            {{ detail.traceId || '—' }}
-            <el-button v-if="detail.traceId" link @click="copyTrace">{{
+            <span>{{ detail.objectType || '—' }}</span>
+            <span v-if="detail.objectId" class="code-pill" style="margin-inline-start: 6px">{{
+              detail.objectId
+            }}</span>
+          </dd>
+          <dt>追踪 ID</dt>
+          <dd class="audit-trace-row">
+            <span v-if="detail.traceId" class="code-pill">{{ detail.traceId }}</span>
+            <span v-else class="muted">—</span>
+            <el-button v-if="detail.traceId" type="primary" link @click="copyTrace">{{
               copied ? '已复制' : '复制'
             }}</el-button>
           </dd>
         </dl>
-        <h2>摘要</h2>
-        <dl v-if="Object.keys(detail.summary).some((key) => key !== 'reason')">
-          <template v-for="(value, key) in detail.summary" :key="key">
-            <template v-if="key !== 'reason'">
-              <dt>{{ summaryLabels[key] || key }}</dt>
-              <dd>{{ value }}</dd>
+        <div class="audit-summary-section">
+          <h2>摘要</h2>
+          <dl
+            v-if="Object.keys(detail.summary).some((key) => key !== 'reason')"
+            class="audit-kv-grid"
+          >
+            <template v-for="(value, key) in detail.summary" :key="key">
+              <template v-if="key !== 'reason'">
+                <dt>{{ summaryLabels[key] || key }}</dt>
+                <dd>{{ value }}</dd>
+              </template>
             </template>
-          </template>
-        </dl>
-        <p v-else>
-          {{ detail.summaryRestricted ? '此记录没有可展示的结构化摘要。' : '暂无摘要。' }}
-        </p>
+          </dl>
+          <p v-else class="muted">
+            {{ detail.summaryRestricted ? '此记录没有可展示的结构化摘要。' : '暂无摘要。' }}
+          </p>
+        </div>
       </div>
-    </el-dialog>
+    </el-drawer>
   </section>
 </template>
 
 <style scoped>
-.audit-detail dl {
-  display: grid;
-  grid-template-columns: minmax(95px, auto) minmax(0, 1fr);
-  gap: 8px 12px;
+.audit-time-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
 }
-.audit-detail dd {
+.audit-time-field input {
+  height: var(--workbench-control-height);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-control-radius);
+  background: var(--workbench-surface);
+  color: var(--text);
+  font-family: var(--ui-mono-family);
+  font-size: 12px;
+}
+.audit-hint {
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+.tabular-num {
+  font-variant-numeric: tabular-nums;
+}
+.audit-detail {
+  display: grid;
+  gap: 20px;
+}
+.audit-kv-grid {
+  display: grid;
+  grid-template-columns: minmax(92px, auto) minmax(0, 1fr);
+  gap: 10px 14px;
   margin: 0;
+  padding: 14px 16px;
+  background: var(--workbench-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--workbench-radius);
+}
+.audit-kv-grid dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.audit-kv-grid dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
   overflow-wrap: anywhere;
+}
+.audit-trace-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.audit-summary-section h2 {
+  margin: 0 0 10px;
+  font-size: var(--ui-section-title-size);
+  font-weight: var(--ui-title-weight);
+  color: var(--text);
 }
 </style>

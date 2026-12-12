@@ -206,12 +206,12 @@ public class NoticeController {
   public record Withdrawal(String reason) {}
 
   /**
-   * @param id 已撤回通知标识
+   * @param id 非发布中通知标识
    * @param tag 客户端原版本
    * @param input 删除原因
    */
   @DeleteMapping("/api/v1/notices/{id}")
-  @ApiAccess(kind = ApiAccess.Kind.PROTECTED, permission = NOTICE_WRITE, name = "删除已撤回通知")
+  @ApiAccess(kind = ApiAccess.Kind.PROTECTED, permission = NOTICE_WRITE, name = "删除通知")
   public void delete(
       @PathVariable String id,
       @RequestHeader(value = "If-Match", required = false) String tag,

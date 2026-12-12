@@ -75,7 +75,7 @@ public class Dictionaries {
       try {
         store.insertType(clean);
       } catch (DuplicateKeyException duplicate) {
-        throw new BusinessException(CommonCode.DATA_CONFLICT, "字典类型编码已存在");
+        throw new BusinessException(CommonCode.DATA_CONFLICT, "字典类型编码已使用，删除后不能复用");
       }
     } else {
       requireType(clean.code());
@@ -114,7 +114,9 @@ public class Dictionaries {
   @Transactional(rollbackFor = Exception.class)
   public DictionaryStore.Item save(DictionaryStore.Item item, String reason) {
     actions.requireCurrent(DICTIONARY_WRITE);
-    requireType(item.kind());
+    // 与删除空类型串行，不能向已删除的类型插入新条目。
+    if (store.lockType(item.kind()) == null)
+      throw new BusinessException(CommonCode.RESOURCE_NOT_FOUND, "字典类型不存在");
     if (item.code() == null
         || !item.code().matches("[A-Z][A-Z0-9_]{0,63}")
         || item.label() == null
@@ -145,7 +147,7 @@ public class Dictionaries {
       try {
         store.insert(saved);
       } catch (DuplicateKeyException duplicate) {
-        throw new BusinessException(CommonCode.DATA_CONFLICT, "该字典编码已存在");
+        throw new BusinessException(CommonCode.DATA_CONFLICT, "该字典编码已使用，删除后不能复用");
       }
     } else if (!store.update(normalized)) {
       throw new BusinessException(CommonCode.ETAG_MISMATCH, "字典条目已更新，请重新读取");
@@ -158,6 +160,61 @@ public class Dictionaries {
             item.kind() + ":" + item.code(),
             Map.of("reason", reason.strip(), "enabled", item.enabled())));
     return saved;
+  }
+
+  /**
+   * @param kind 待删除的自定义类型
+   * @param version 客户端版本
+   * @param reason 操作原因
+   */
+  @Transactional(rollbackFor = Exception.class)
+  public void deleteType(String kind, long version, String reason) {
+    checkDeletion(reason);
+    requireType(kind);
+    if ("INSTITUTION".equals(kind) || "DEPARTMENT".equals(kind))
+      throw new BusinessException(CommonCode.DATA_CONFLICT, "系统内置字典类型不能删除");
+    var type = store.lockType(kind);
+    if (type == null) throw new BusinessException(CommonCode.RESOURCE_NOT_FOUND, "字典类型不存在");
+    if (type.version() != version)
+      throw new BusinessException(CommonCode.ETAG_MISMATCH, "字典类型已变化，请刷新后重试");
+    if (!store.deleteEmptyType(kind, version))
+      throw new BusinessException(CommonCode.DATA_CONFLICT, "该类型下仍有字典项，请先处理全部条目");
+    audit.record(
+        AuditEvent.success(
+            "systemmanagement",
+            "DELETE_DICTIONARY_TYPE",
+            "DICTIONARY_TYPE",
+            kind,
+            Map.of("reason", reason.strip(), "name", type.name())));
+  }
+
+  /**
+   * @param kind 目标字典类型
+   * @param code 目标编码
+   * @param version 客户端版本
+   * @param reason 操作原因
+   */
+  @Transactional(rollbackFor = Exception.class)
+  public void deleteItem(String kind, String code, long version, String reason) {
+    checkDeletion(reason);
+    requireType(kind);
+    if (!code.matches("[A-Z][A-Z0-9_]{0,63}"))
+      throw new BusinessException(CommonCode.VALIDATION_ERROR, "字典项编码无效");
+    if (!store.deleteUnusedItem(kind, code, version))
+      throw new BusinessException(CommonCode.DATA_CONFLICT, "条目已变更或仍有业务引用，请刷新后检查引用数量");
+    audit.record(
+        AuditEvent.success(
+            "systemmanagement",
+            "DELETE_DICTIONARY_ITEM",
+            "DICTIONARY",
+            kind + ":" + code,
+            Map.of("reason", reason.strip(), "version", version)));
+  }
+
+  private void checkDeletion(String reason) {
+    actions.requireCurrent(DICTIONARY_WRITE);
+    if (reason == null || reason.isBlank() || reason.strip().length() > 200)
+      throw new BusinessException(CommonCode.VALIDATION_ERROR, "请填写1—200字删除原因");
   }
 
   private void requireType(String code) {

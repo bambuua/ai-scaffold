@@ -53,4 +53,20 @@ public class MybatisDictionaryStore implements DictionaryStore {
   public boolean update(Item item) {
     return mapper.update(item) == 1;
   }
+
+  @Override
+  public Type lockType(String kind) {
+    return mapper.lockType(kind);
+  }
+
+  @Override
+  public boolean deleteEmptyType(String kind, long version) {
+    return mapper.deleteEmptyType(kind, version);
+  }
+
+  @Override
+  public boolean deleteUnusedItem(String kind, String code, long version) {
+    if ("INSTITUTION".equals(kind) || "DEPARTMENT".equals(kind)) mapper.lockStructure();
+    return mapper.deleteUnusedItem(kind, code, version);
+  }
 }

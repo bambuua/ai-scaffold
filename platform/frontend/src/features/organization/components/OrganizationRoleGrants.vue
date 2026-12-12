@@ -8,6 +8,7 @@ import { canApi } from '../../authorization/composables/useAccess'
 import { rolePage } from '../../authorization/role-api'
 import type { Role } from '../../authorization/role-types'
 import type { Organization } from '../types/organization'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 
 type Coverage = 'DIRECT' | 'SUBTREE'
 type Status = 'ENABLED' | 'DISABLED'
@@ -159,7 +160,7 @@ onMounted(load)
         item.kind === 'INSTITUTION' ? '机构' : '部门'
       }}）。成员按当前归属获得角色，能访问的数据仍由角色的数据范围决定。
     </p>
-    <el-alert v-if="error && !editor" :title="error" type="error" :closable="false" />
+    <StateBanner v-if="!editor" :message="error" />
     <el-button
       v-if="canApi('POST', endpoint)"
       type="primary"
@@ -209,7 +210,7 @@ onMounted(load)
       append-to-body
       width="min(700px,94vw)"
     >
-      <el-alert v-if="error" :title="error" type="error" :closable="false" />
+      <StateBanner :message="error" />
       <p v-if="editing">角色：{{ editing.roleName }}</p>
       <p v-if="revoking">撤销此组织来源后，直接授予或来自其他组织的有效来源仍可生效。</p>
       <template v-else>

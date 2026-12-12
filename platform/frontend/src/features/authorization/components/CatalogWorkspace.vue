@@ -5,6 +5,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { functionCatalog, apiCatalog, mountPage } from '../catalog-api'
 import type { FunctionRow, ApiRow } from '../catalog-api'
 import MenuParentSelect from './MenuParentSelect.vue'
+import MenuIconPicker from './MenuIconPicker.vue'
+import StateBanner from '../../../shared/ui/StateBanner.vue'
 import { can } from '../composables/useAccess'
 const moduleNames: Record<string, string> = {
   organization: '组织管理',
@@ -137,16 +139,15 @@ onMounted(load)
 </script>
 <template>
   <section class="catalog-workspace" v-loading="busy">
-    <el-alert
-      :title="
+    <StateBanner
+      type="info"
+      :message="
         mode === 'functions'
           ? '这里列出当前版本已交付功能。新页面发布后自动出现，再选择目录添加；添加菜单不会自动授权。'
           : '接口由实际映射与代码访问声明自动登记。安全规则随版本交付，本页只读。'
       "
-      type="info"
-      :closable="false"
     />
-    <el-alert v-if="error" :title="error" role="alert" type="error" :closable="false" />
+    <StateBanner :message="error" />
     <el-form inline @submit.prevent="search" class="filters">
       <el-form-item label="搜索"
         ><el-input
@@ -299,6 +300,7 @@ onMounted(load)
       title="添加功能页面"
       width="min(600px, calc(100vw - 32px))"
       destroy-on-close
+      append-to-body
     >
       <el-form
         ref="formRef"
@@ -320,22 +322,9 @@ onMounted(load)
             show-word-limit
             placeholder="请输入菜单中展示的中文名称"
         /></el-form-item>
-        <el-form-item label="图标"
-          ><el-select v-model="form.iconKey"
-            ><el-option
-              v-for="icon in [
-                'Folder',
-                'User',
-                'OfficeBuilding',
-                'Menu',
-                'Lock',
-                'Monitor',
-                'Setting',
-              ]"
-              :key="icon"
-              :value="icon"
-              :label="icon" /></el-select
-        ></el-form-item>
+        <el-form-item label="图标">
+          <MenuIconPicker v-model="form.iconKey" placeholder="搜索或选择菜单图标" />
+        </el-form-item>
         <el-form-item label="排序"
           ><el-input-number v-model="form.sortOrder" :min="0" :max="99999"
         /></el-form-item>
@@ -350,7 +339,7 @@ onMounted(load)
             show-word-limit
             placeholder="请填写2—200字的添加原因"
         /></el-form-item>
-        <el-alert v-if="error" :title="error" role="alert" type="error" :closable="false" />
+        <StateBanner :message="error" />
         <el-button :disabled="saving" @click="mounting = false">取消</el-button
         ><el-button type="primary" native-type="submit" :loading="saving"
           >添加页面及其操作</el-button
@@ -361,7 +350,7 @@ onMounted(load)
 </template>
 <style scoped>
 .filters {
-  margin-top: 20px;
+  margin-top: 12px;
 }
 .detail {
   padding: 16px 28px;
@@ -371,9 +360,10 @@ onMounted(load)
   flex-wrap: wrap;
 }
 .catalog-workspace {
-  background: var(--el-bg-color);
-  padding: 20px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 10px;
+  background: var(--workbench-surface);
+  padding: var(--workbench-panel-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--workbench-radius);
+  box-shadow: var(--shadow-xs);
 }
 </style>
